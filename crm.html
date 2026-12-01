@@ -4,17 +4,260 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CRM &amp; Email Marketing</title>
+  <meta name="description" content="Portal de CRM y Email Marketing de BQB: audiencia, plantilla, campaña y aprobación, con la estructura de Odoo.">
   <meta name="theme-color" content="#2c4554">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <nav class="o_main_navbar" data-command-category="navbar">
-    <div class="o-dropdown dropdown o-dropdown--no-caret o_navbar_apps_menu">
-      <button type="button" class="dropdown-toggle" title="Home Menu" data-hotkey="a" aria-expanded="false">
-        <i class="fa fa-th-large" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M2 2h12v12H2zm16 0h12v12H18zM2 18h12v12H2zm16 0h12v12H18z"/></svg></i>
-      </button>
+  <p class="example-note">Ejemplo con la estructura de Odoo. Todavía no está creado en el sistema.</p>
+
+  <div class="o_web_client">
+    <nav class="o_main_navbar" data-command-category="navbar">
+      <div class="o-dropdown dropdown o-dropdown--no-caret o_navbar_apps_menu">
+        <button type="button" class="dropdown-toggle" title="Home Menu" data-hotkey="a" aria-expanded="false">
+          <i class="fa fa-th-large" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M2 2h12v12H2zm16 0h12v12H18zM2 18h12v12H2zm16 0h12v12H18z"/></svg></i>
+        </button>
+      </div>
+      <a href="#menu_id=652&amp;action=1111" role="menuitem" tabindex="0" class="dropdown-item o_menu_brand" data-section="652" data-menu-xmlid="bqb_email_marketing.menu_bqb_email_marketing_root">CRM &amp; Email Marketing</a>
+
+      <div role="menu" class="o_menu_sections">
+        <div class="o-dropdown dropdown o-dropdown--no-caret">
+          <button type="button" class="dropdown-toggle" title="1 Audiencia" data-hotkey="shift+1" aria-expanded="false" data-paso="1">1 Audiencia</button>
+          <div class="o-dropdown--menu dropdown-menu" role="menu">
+            <a class="dropdown-item" role="menuitem" href="#" data-vista="audiencia-nueva" data-crumb="Nueva audiencia" data-paso="1">Nueva audiencia</a>
+            <a class="dropdown-item" role="menuitem" href="#" data-vista="audiencia-mis" data-crumb="Mis audiencias" data-paso="1">Mis audiencias</a>
+            <a class="dropdown-item" role="menuitem" href="#" data-vista="audiencia-importar" data-crumb="Importar listado" data-paso="1">Importar listado</a>
+          </div>
+        </div>
+        <div class="o-dropdown dropdown o-dropdown--no-caret">
+          <button type="button" class="dropdown-toggle" title="2 Plantilla" data-hotkey="shift+2" aria-expanded="false" data-paso="2">2 Plantilla</button>
+          <div class="o-dropdown--menu dropdown-menu" role="menu">
+            <a class="dropdown-item" role="menuitem" href="#" data-vista="plantilla-nueva" data-crumb="Nueva plantilla" data-paso="2">Nueva plantilla</a>
+            <a class="dropdown-item" role="menuitem" href="#" data-vista="plantilla-mis" data-crumb="Mis plantillas" data-paso="2">Mis plantillas</a>
+          </div>
+        </div>
+        <div class="o-dropdown dropdown o-dropdown--no-caret">
+          <button type="button" class="dropdown-toggle" title="3 Campaña" data-hotkey="shift+3" aria-expanded="false" data-paso="3">3 Campaña</button>
+          <div class="o-dropdown--menu dropdown-menu" role="menu">
+            <a class="dropdown-item" role="menuitem" href="#" data-vista="campana-nueva" data-crumb="Nueva campaña" data-paso="3">Nueva campaña</a>
+            <a class="dropdown-item" role="menuitem" href="#" data-vista="campana-mis" data-crumb="Mis campañas" data-paso="3">Mis campañas</a>
+          </div>
+        </div>
+        <div class="o-dropdown dropdown o-dropdown--no-caret">
+          <button type="button" class="dropdown-toggle" title="4 Aprobación" data-hotkey="shift+4" aria-expanded="false" data-paso="4">4 Aprobación</button>
+          <div class="o-dropdown--menu dropdown-menu" role="menu">
+            <a class="dropdown-item" role="menuitem" href="#" data-vista="aprobacion" data-crumb="Estado de mis campañas" data-paso="4">Estado de mis campañas</a>
+          </div>
+        </div>
+        <div class="o-dropdown dropdown o-dropdown--no-caret">
+          <button type="button" class="dropdown-toggle" title="Configuración" data-hotkey="shift+5" aria-expanded="false" data-paso="0">Configuración</button>
+          <div class="o-dropdown--menu dropdown-menu" role="menu">
+            <a class="dropdown-item" role="menuitem" href="#" data-vista="config-productores" data-crumb="Productores" data-paso="0">Productores</a>
+            <a class="dropdown-item" role="menuitem" href="#" data-vista="config-webhook" data-crumb="Webhook Brevo" data-paso="0">Webhook Brevo</a>
+          </div>
+        </div>
+      </div>
+
+      <span class="o_navbar_spacer"></span>
+      <img class="o_menu_logo" src="logo-bqb.svg" alt="BQB">
+      <span class="o_user" title="Victoria Quiroga">V</span>
+    </nav>
+
+    <div class="o_action_manager">
+      <div class="o_action o_view_controller">
+        <div class="o_control_panel">
+          <div class="o_cp_top">
+            <ol class="breadcrumb">
+              <li>CRM &amp; Email Marketing</li>
+              <li class="active" id="breadcrumb-actual">Mis audiencias</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="o_content">
+          <ol class="o_pasos" id="pasos" aria-label="Pasos para hacer una campaña">
+            <li class="o_paso" data-paso="1"><span class="o_paso_num">1</span><span class="o_paso_nombre">Audiencia</span></li>
+            <li class="o_paso" data-paso="2"><span class="o_paso_num">2</span><span class="o_paso_nombre">Plantilla</span></li>
+            <li class="o_paso" data-paso="3"><span class="o_paso_num">3</span><span class="o_paso_nombre">Campaña</span></li>
+            <li class="o_paso" data-paso="4"><span class="o_paso_num">4</span><span class="o_paso_nombre">Aprobación</span></li>
+          </ol>
+
+          <section id="audiencia-mis">
+            <p class="llegada"><strong>Paso 1 de 4.</strong> Elegí a quién le querés escribir. Te lleva 2 minutos.</p>
+            <div class="o_kanban_view">
+              <section class="o_kanban_group">
+                <header class="o_kanban_header">
+                  <div class="o_column_title">Mis audiencias <span class="o_kanban_counter">0</span></div>
+                  <div class="o_kanban_progressbar" aria-hidden="true"><i class="is-todo"></i></div>
+                </header>
+                <p class="disenos-vacio">Todavía no tenés audiencias. Por ejemplo: tus clientes de Auto, para ofrecerles Hogar.</p>
+                <p class="o_cta"><button type="button" class="btn btn-primary" data-ir="audiencia-nueva">Crear mi audiencia</button></p>
+              </section>
+            </div>
+          </section>
+
+          <section id="audiencia-nueva" hidden>
+            <p class="llegada"><strong>Paso 1 de 4.</strong> Acá armás tu audiencia: a quién le vas a escribir. La armamos en el próximo paso.</p>
+          </section>
+
+          <section id="audiencia-importar" hidden>
+            <p class="llegada"><strong>Paso 1 de 4.</strong> Si ya tenés un listado de contactos, lo subís desde acá. Lo armamos en el próximo paso.</p>
+          </section>
+
+          <section id="plantilla-mis" hidden>
+            <p class="llegada"><strong>Paso 2 de 4.</strong> Elegí un mail ya escrito o armá el tuyo.</p>
+            <div class="o_kanban_view">
+              <section class="o_kanban_group">
+                <header class="o_kanban_header">
+                  <div class="o_column_title">Mis plantillas <span class="o_kanban_counter">0</span></div>
+                  <div class="o_kanban_progressbar" aria-hidden="true"><i class="is-todo"></i></div>
+                </header>
+                <p class="disenos-vacio">Todavía no elegiste ninguna plantilla. Por ejemplo: Granizo, o Renová tu auto.</p>
+                <p class="o_cta"><button type="button" class="btn btn-primary" data-ir="plantilla-nueva">Elegir una plantilla</button></p>
+              </section>
+            </div>
+          </section>
+
+          <section id="plantilla-nueva" hidden>
+            <p class="llegada"><strong>Paso 2 de 4.</strong> Acá elegís o armás el contenido del mail. Lo armamos en el próximo paso.</p>
+          </section>
+
+          <section id="campana-mis" hidden>
+            <p class="llegada"><strong>Paso 3 de 4.</strong> Juntá tu audiencia con tu plantilla y listo.</p>
+            <div class="o_kanban_view">
+              <section class="o_kanban_group">
+                <header class="o_kanban_header">
+                  <div class="o_column_title">Mis campañas <span class="o_kanban_counter">0</span></div>
+                  <div class="o_kanban_progressbar" aria-hidden="true"><i class="is-todo"></i></div>
+                </header>
+                <p class="disenos-vacio">Todavía no tenés campañas. Cada campaña muestra su estado: Borrador, En espera, Aprobándose o Publicado.</p>
+                <p class="o_cta"><button type="button" class="btn btn-primary" data-ir="campana-nueva">Crear mi campaña</button></p>
+              </section>
+            </div>
+          </section>
+
+          <section id="campana-nueva" hidden>
+            <p class="llegada"><strong>Paso 3 de 4.</strong> Acá elegís la plantilla y la audiencia de tu campaña. La armamos en el próximo paso.</p>
+            <p class="llegada-nota">Falta elegir la plantilla y la audiencia.</p>
+            <p class="o_cta"><button type="button" class="btn btn-primary" disabled>Enviar a aprobar</button></p>
+            <p class="llegada-nota">Cuando la campaña esté completa, este botón se activa.</p>
+          </section>
+
+          <section id="aprobacion" hidden>
+            <p class="llegada"><strong>Paso 4 de 4.</strong> Acá ves en qué paso está tu campaña y si ya se lanzó.</p>
+            <div class="o_kanban_view">
+              <section class="o_kanban_group">
+                <header class="o_kanban_header">
+                  <div class="o_column_title">En espera <span class="o_kanban_counter">0</span></div>
+                  <div class="o_kanban_progressbar" aria-hidden="true"><i class="is-todo"></i></div>
+                </header>
+                <p class="disenos-vacio">No tenés campañas en espera.</p>
+              </section>
+              <section class="o_kanban_group">
+                <header class="o_kanban_header">
+                  <div class="o_column_title">Aprobándose <span class="o_kanban_counter">0</span></div>
+                  <div class="o_kanban_progressbar" aria-hidden="true"><i class="is-doing"></i></div>
+                </header>
+                <p class="disenos-vacio">No tenés campañas aprobándose.</p>
+              </section>
+              <section class="o_kanban_group">
+                <header class="o_kanban_header">
+                  <div class="o_column_title">Publicado <span class="o_kanban_counter">0</span></div>
+                  <div class="o_kanban_progressbar" aria-hidden="true"><i class="is-done"></i></div>
+                </header>
+                <p class="disenos-vacio">Todavía no se lanzó ninguna campaña.</p>
+              </section>
+            </div>
+            <p class="o_cta"><button type="button" class="btn btn-primary" data-ir="campana-mis">Ir a mis campañas</button></p>
+          </section>
+
+          <section id="config-productores" hidden>
+            <p class="llegada">Solo para administradores. Acá se cargan los productores. Lo armamos más adelante.</p>
+          </section>
+
+          <section id="config-webhook" hidden>
+            <p class="llegada">Solo para administradores. Acá se configura el webhook de Brevo. Lo armamos más adelante.</p>
+          </section>
+        </div>
+      </div>
     </div>
-    <a href="#menu_id=652&amp;action=1111" role="menuitem" tabindex="0" class="dropdown-item o_menu_brand" data-section="652" data-menu-xmlid="bqb_email_marketing.menu_bqb_email_marketing_root">CRM &amp; Email Marketing</a>
-  </nav>
+  </div>
+
+  <script>
+    const secciones = [...document.querySelectorAll(".o_menu_sections > .o-dropdown")];
+    const opciones = [...document.querySelectorAll(".o_menu_sections .dropdown-item")];
+    const vistas = [...document.querySelectorAll(".o_content > section")];
+    const pasos = [...document.querySelectorAll(".o_paso")];
+    const breadcrumb = document.getElementById("breadcrumb-actual");
+    const barraPasos = document.getElementById("pasos");
+
+    function cerrarMenus() {
+      secciones.forEach((seccion) => {
+        seccion.classList.remove("is-open");
+        seccion.querySelector(".dropdown-toggle").setAttribute("aria-expanded", "false");
+      });
+    }
+
+    function mostrar(opcion) {
+      const paso = Number(opcion.dataset.paso);
+      const seccion = opcion.closest(".o_menu_sections > .o-dropdown");
+      secciones.forEach((otra) => otra.querySelector(".dropdown-toggle").classList.toggle("is-active", otra === seccion));
+      opciones.forEach((otra) => otra.classList.toggle("is-current", otra === opcion));
+      vistas.forEach((vista) => { vista.hidden = vista.id !== opcion.dataset.vista; });
+      breadcrumb.textContent = opcion.dataset.crumb;
+      barraPasos.hidden = paso === 0;
+      pasos.forEach((item) => {
+        const numero = Number(item.dataset.paso);
+        item.classList.toggle("is-current", numero === paso);
+        item.classList.toggle("is-done", numero < paso);
+        if (numero === paso) item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+      });
+    }
+
+    secciones.forEach((seccion) => {
+      const boton = seccion.querySelector(".dropdown-toggle");
+      boton.addEventListener("click", () => {
+        const estaba = seccion.classList.contains("is-open");
+        cerrarMenus();
+        if (!estaba) {
+          seccion.classList.add("is-open");
+          boton.setAttribute("aria-expanded", "true");
+        }
+      });
+    });
+
+    opciones.forEach((opcion) => {
+      opcion.addEventListener("click", (event) => {
+        event.preventDefault();
+        cerrarMenus();
+        mostrar(opcion);
+      });
+    });
+
+    document.querySelectorAll("[data-ir]").forEach((boton) => {
+      boton.addEventListener("click", () => {
+        mostrar(document.querySelector('.o_menu_sections .dropdown-item[data-vista="' + boton.dataset.ir + '"]'));
+      });
+    });
+
+    pasos.forEach((item) => {
+      item.addEventListener("click", () => {
+        const primera = document.querySelector('.o_menu_sections .dropdown-toggle[data-paso="' + item.dataset.paso + '"]')
+          .parentElement.querySelector(".dropdown-item");
+        mostrar(primera);
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".o_menu_sections")) cerrarMenus();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") cerrarMenus();
+    });
+
+    mostrar(document.querySelector('[data-vista="audiencia-mis"]'));
+  </script>
 </body>
 </html>

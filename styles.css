@@ -805,3 +805,49 @@ fieldset { margin: 8px 0 0; padding: 0; border: 0; min-width: 0; }
   .o_menu_sections .dropdown-toggle { padding: 0 8px; font-size: 12px; }
   span.o_menu_brand { display: none; }
 }
+
+.o_pasos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 8px 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.o_pasos[hidden] { display: none; }
+
+.o_pasos .o_paso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 140px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.o_pasos .o_paso:hover { border-color: var(--odoo); }
+
+.o_pasos .o_paso_num {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  background: #e9ecef;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.o_pasos .o_paso.is-current { border-color: var(--odoo); color: var(--ink); font-weight: 700; background: #fff; }
+.o_pasos .o_paso.is-current .o_paso_num { background: var(--odoo); color: #fff; }
+.o_pasos .o_paso.is-done { background: #fff; color: var(--ink); }
+.o_pasos .o_paso.is-done .o_paso_num { background: #6d9a86; color: #fff; }
+
+.o_cta { margin: 8px 16px 16px; }
+.o_cta .btn { height: 32px; padding: 0 16px; font-size: 14px; }
