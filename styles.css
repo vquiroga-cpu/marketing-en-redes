@@ -851,3 +851,27 @@ fieldset { margin: 8px 0 0; padding: 0; border: 0; min-width: 0; }
 
 .o_cta { margin: 8px 16px 16px; }
 .o_cta .btn { height: 32px; padding: 0 16px; font-size: 14px; }
+
+.llegada-exito {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  border-left-color: #6d9a86;
+}
+
+.resultado-busqueda {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #f4f7f8;
+  border-left: 3px solid var(--odoo);
+}
+
+.resultado-titulo { margin: 0; font-size: 18px; font-weight: 500; }
+.resultado-busqueda .brief { margin: 8px 0 0; }
+.resultado-busqueda .hint { margin-top: 6px; }
+.resultado-busqueda .hint:empty { display: none; }
+#paso-buscar { margin-top: 12px; }
+.form-acciones { display: flex; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.form-acciones .btn { height: 32px; padding: 0 16px; font-size: 14px; }

@@ -72,6 +72,12 @@
               <li class="active" id="breadcrumb-actual">Mis audiencias</li>
             </ol>
           </div>
+          <div class="o_cp_bottom" id="cp-audiencias">
+            <div class="o_cp_bottom_left">
+              <button type="button" class="btn btn-primary o-kanban-button-new" id="crear-audiencia">+ Crear</button>
+            </div>
+            <div class="o_cp_pager" id="pager-audiencias">0 / 0</div>
+          </div>
         </div>
 
         <div class="o_content">
@@ -84,7 +90,11 @@
 
           <section id="audiencia-mis">
             <p class="llegada"><strong>Paso 1 de 4.</strong> Elegí a quién le querés escribir. Te lleva 2 minutos.</p>
-            <div class="o_kanban_view">
+            <p class="llegada llegada-exito" id="audiencia-exito" role="status" hidden>
+              <span>Listo, tu audiencia está creada. Ahora elegí la plantilla.</span>
+              <button type="button" class="btn btn-primary" data-ir="plantilla-mis">Seguir con la plantilla</button>
+            </p>
+            <div class="o_kanban_view" id="audiencia-vacio">
               <section class="o_kanban_group">
                 <header class="o_kanban_header">
                   <div class="o_column_title">Mis audiencias <span class="o_kanban_counter">0</span></div>
@@ -94,10 +104,108 @@
                 <p class="o_cta"><button type="button" class="btn btn-primary" data-ir="audiencia-nueva">Crear mi audiencia</button></p>
               </section>
             </div>
+            <div class="o_list_view o_list_scroll" id="audiencia-listado" hidden>
+              <table class="o_list_table">
+                <thead>
+                  <tr>
+                    <th>Audiencia</th>
+                    <th>A quiénes</th>
+                    <th>Seguro</th>
+                    <th>Cuándo</th>
+                    <th class="o_list_number">Con email</th>
+                    <th class="o_list_number">Sin email</th>
+                    <th>Creada</th>
+                  </tr>
+                </thead>
+                <tbody id="audiencia-cuerpo"></tbody>
+              </table>
+            </div>
           </section>
 
           <section id="audiencia-nueva" hidden>
-            <p class="llegada"><strong>Paso 1 de 4.</strong> Acá armás tu audiencia: a quién le vas a escribir. La armamos en el próximo paso.</p>
+            <p class="llegada"><strong>Paso 1 de 4.</strong> Respondé las preguntas y apretá Buscar para ver a cuántas personas les vas a hablar.</p>
+            <form class="o_form_view" id="form-audiencia" novalidate>
+              <div class="o_form_sheet_bg">
+                <div class="o_form_statusbar" id="estado-audiencia">
+                  <span class="is-current" data-estado="borrador">Borrador</span>
+                  <span data-estado="buscada">Con búsqueda</span>
+                  <span data-estado="creada">Creada</span>
+                </div>
+                <div class="o_form_sheet">
+                  <p class="oe_kicker">Nueva</p>
+                  <h1 class="oe_title">Creá tu audiencia</h1>
+                  <div class="pedido-layout">
+                    <div class="pedido-preguntas o_group" id="pasos-previos">
+                      <div class="paso">
+                        <label>
+                          ¿Cómo se llama tu audiencia?
+                          <input name="nombre" type="text" class="o_input" placeholder="Por ejemplo, Autos de Joaquín" autocomplete="off">
+                        </label>
+                      </div>
+                      <div class="paso" id="paso-seguro" hidden>
+                        <fieldset>
+                          <legend id="legend-seguro">¿De qué seguro?</legend>
+                          <div class="checks">
+                            <label class="o_radio"><input type="checkbox" name="seguro" value="Auto"> Auto</label>
+                            <label class="o_radio"><input type="checkbox" name="seguro" value="Moto"> Moto</label>
+                            <label class="o_radio"><input type="checkbox" name="seguro" value="Hogar"> Hogar</label>
+                            <label class="o_radio"><input type="checkbox" name="seguro" value="Vida"> Vida</label>
+                            <label class="o_radio"><input type="checkbox" name="seguro" value="Comercio"> Comercio</label>
+                          </div>
+                        </fieldset>
+                      </div>
+                      <div class="paso" id="paso-cuando" hidden>
+                        <fieldset>
+                          <legend id="legend-cuando">¿Cuándo?</legend>
+                          <div id="opciones-cuando"></div>
+                        </fieldset>
+                      </div>
+                    </div>
+
+                    <aside class="pedido-plantillas">
+                      <fieldset>
+                        <legend>¿A quiénes les querés hablar?</legend>
+                        <p class="hint" id="quien-bloqueo">Escribí el nombre de la audiencia y se habilitan.</p>
+                        <p class="hint" id="quien-lista" hidden>Elegí una apretando la tarjeta.</p>
+                        <div class="plantillas is-locked" id="tarjetas-quien">
+                          <label class="plantilla plantilla-sola">
+                            <input type="radio" name="quien" value="Mis asegurados" disabled>
+                            <span class="plantilla-copy"><strong>Mis asegurados</strong><small>Para ofrecerles otro seguro.</small></span>
+                          </label>
+                          <label class="plantilla plantilla-sola">
+                            <input type="radio" name="quien" value="Ex clientes" disabled>
+                            <span class="plantilla-copy"><strong>Ex clientes</strong><small>Para volver a escribirles.</small></span>
+                          </label>
+                          <label class="plantilla plantilla-sola">
+                            <input type="radio" name="quien" value="Vencimientos próximos" disabled>
+                            <span class="plantilla-copy"><strong>Vencimientos próximos</strong><small>Para avisarles que su seguro está por vencer.</small></span>
+                          </label>
+                        </div>
+                      </fieldset>
+                    </aside>
+
+                    <div class="pedido-preguntas o_group" id="pasos-siguientes">
+                      <p class="recomendado" id="audiencia-falta" aria-live="polite"></p>
+                      <div class="paso" id="paso-buscar" hidden>
+                        <button type="button" class="btn btn-primary" id="buscar-audiencia">Buscar</button>
+                      </div>
+                      <div class="resultado-busqueda" id="resultado-busqueda" aria-live="polite" hidden>
+                        <p class="resultado-titulo" id="resultado-titulo"></p>
+                        <dl class="brief" id="resultado-detalle" hidden>
+                          <dt>Con email</dt><dd id="res-con"></dd>
+                          <dt>Sin email</dt><dd id="res-sin"></dd>
+                        </dl>
+                        <p class="hint" id="resultado-nota"></p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-acciones">
+                    <button type="button" class="btn btn-primary" id="crear-audiencia-final" disabled>Crear audiencia</button>
+                    <button type="button" class="btn btn-secondary" id="descartar-audiencia">Descartar</button>
+                  </div>
+                </div>
+              </div>
+            </form>
           </section>
 
           <section id="audiencia-importar" hidden>
@@ -190,6 +298,206 @@
     const pasos = [...document.querySelectorAll(".o_paso")];
     const breadcrumb = document.getElementById("breadcrumb-actual");
     const barraPasos = document.getElementById("pasos");
+    const cpAudiencias = document.getElementById("cp-audiencias");
+    const exito = document.getElementById("audiencia-exito");
+    const formAudiencia = document.getElementById("form-audiencia");
+    const opcionesCuando = {
+      "Vencimientos próximos": {
+        titulo: "¿Cuándo vence?",
+        opciones: ["En los próximos 15 días", "En los próximos 30 días", "En los próximos 60 días"],
+        peso: [0.4, 0.7, 1]
+      },
+      "Ex clientes": {
+        titulo: "¿Hace cuánto dejaron de ser clientes?",
+        opciones: ["En los últimos 3 meses", "En los últimos 6 meses", "En los últimos 12 meses"],
+        peso: [0.4, 0.7, 1]
+      }
+    };
+    const textoSeguro = {
+      "Mis asegurados": "¿Qué seguro tienen hoy?",
+      "Ex clientes": "¿Qué seguro tenían?",
+      "Vencimientos próximos": "¿Qué seguro vence?"
+    };
+    const baseClientes = { "Mis asegurados": 612, "Ex clientes": 63, "Vencimientos próximos": 86 };
+    const pesoSeguro = { Auto: 0.45, Moto: 0.12, Hogar: 0.25, Vida: 0.15, Comercio: 0.03 };
+    let busquedaActual = null;
+    let numeroBusqueda = 0;
+    let quienMostrado = "";
+
+    // Esta función es la única que habla con la base de datos.
+    // Hoy devuelve números de prueba; cuando se conecte con Odoo, se cambia por la consulta real.
+    function buscarEnBaseDeDatos(respuestas) {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          const cuando = opcionesCuando[respuestas.quien];
+          const factorCuando = cuando ? cuando.peso[cuando.opciones.indexOf(respuestas.cuando)] : 1;
+          const factorSeguro = Math.min(1, respuestas.seguros.reduce((suma, seguro) => suma + pesoSeguro[seguro], 0));
+          const total = Math.round(baseClientes[respuestas.quien] * factorSeguro * factorCuando);
+          const sinEmail = Math.round(total * 0.1);
+          resolve({ total, conEmail: total - sinEmail, sinEmail });
+        }, 700);
+      });
+    }
+
+    function respuestasAudiencia() {
+      return {
+        nombre: formAudiencia.elements.nombre.value.trim(),
+        quien: formAudiencia.elements.quien.value,
+        seguros: [...formAudiencia.querySelectorAll('input[name="seguro"]:checked')].map((input) => input.value),
+        cuando: formAudiencia.elements.cuando ? formAudiencia.elements.cuando.value : ""
+      };
+    }
+
+    function marcarEstado(estado) {
+      document.querySelectorAll("#estado-audiencia span").forEach((span) => {
+        span.classList.toggle("is-current", span.dataset.estado === estado);
+      });
+    }
+
+    function limpiarResultado() {
+      numeroBusqueda += 1;
+      busquedaActual = null;
+      document.getElementById("resultado-busqueda").hidden = true;
+      document.getElementById("buscar-audiencia").disabled = false;
+      document.getElementById("crear-audiencia-final").disabled = true;
+      marcarEstado("borrador");
+    }
+
+    function dibujarCuando(quien) {
+      const contenedor = document.getElementById("opciones-cuando");
+      contenedor.replaceChildren();
+      const datos = opcionesCuando[quien];
+      if (!datos) return;
+      document.getElementById("legend-cuando").textContent = datos.titulo;
+      datos.opciones.forEach((texto) => {
+        const etiqueta = document.createElement("label");
+        etiqueta.className = "o_radio";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "cuando";
+        radio.value = texto;
+        etiqueta.append(radio, " " + texto);
+        contenedor.append(etiqueta);
+      });
+    }
+
+    function actualizarFormulario() {
+      const r = respuestasAudiencia();
+      const habilitar = r.nombre !== "";
+      formAudiencia.querySelectorAll('input[name="quien"]').forEach((radio) => { radio.disabled = !habilitar; });
+      document.getElementById("tarjetas-quien").classList.toggle("is-locked", !habilitar);
+      document.getElementById("quien-bloqueo").hidden = habilitar;
+      document.getElementById("quien-lista").hidden = !habilitar;
+
+      if (r.quien !== quienMostrado) {
+        quienMostrado = r.quien;
+        dibujarCuando(r.quien);
+      }
+      const hayQuien = r.quien !== "";
+      document.getElementById("paso-seguro").hidden = !hayQuien;
+      if (hayQuien) document.getElementById("legend-seguro").textContent = textoSeguro[r.quien];
+      document.getElementById("paso-cuando").hidden = !(hayQuien && opcionesCuando[r.quien]);
+
+      const cuando = formAudiencia.elements.cuando ? formAudiencia.elements.cuando.value : "";
+      let falta = "";
+      if (!r.nombre) falta = "Falta escribir el nombre de la audiencia.";
+      else if (!r.quien) falta = "Falta elegir a quiénes les querés hablar.";
+      else if (!r.seguros.length) falta = "Falta marcar al menos un seguro.";
+      else if (opcionesCuando[r.quien] && !cuando) falta = "Falta elegir cuándo.";
+      document.getElementById("audiencia-falta").textContent = r.nombre ? falta : "";
+      document.getElementById("paso-buscar").hidden = Boolean(falta);
+    }
+
+    function reiniciarFormulario() {
+      formAudiencia.reset();
+      quienMostrado = "";
+      dibujarCuando("");
+      limpiarResultado();
+      actualizarFormulario();
+    }
+
+    formAudiencia.addEventListener("submit", (event) => event.preventDefault());
+    formAudiencia.addEventListener("input", () => {
+      limpiarResultado();
+      actualizarFormulario();
+    });
+    formAudiencia.addEventListener("change", () => {
+      limpiarResultado();
+      actualizarFormulario();
+    });
+
+    document.getElementById("buscar-audiencia").addEventListener("click", () => {
+      const boton = document.getElementById("buscar-audiencia");
+      const caja = document.getElementById("resultado-busqueda");
+      const titulo = document.getElementById("resultado-titulo");
+      const detalle = document.getElementById("resultado-detalle");
+      const nota = document.getElementById("resultado-nota");
+      const respuestas = respuestasAudiencia();
+      const mio = ++numeroBusqueda;
+      boton.disabled = true;
+      caja.hidden = false;
+      detalle.hidden = true;
+      nota.textContent = "";
+      titulo.textContent = "Buscando en tus clientes...";
+      buscarEnBaseDeDatos(respuestas).then((resultado) => {
+        if (mio !== numeroBusqueda) return;
+        boton.disabled = false;
+        if (!resultado.total) {
+          titulo.textContent = "No encontramos personas con estas respuestas.";
+          nota.textContent = "Probá cambiar el seguro o la fecha.";
+          return;
+        }
+        busquedaActual = { respuestas, resultado };
+        titulo.textContent = "Encontramos " + resultado.total + (resultado.total === 1 ? " persona" : " personas") + " para hablarles.";
+        document.getElementById("res-con").textContent = resultado.conEmail + " (les llega el mail)";
+        document.getElementById("res-sin").textContent = resultado.sinEmail + " (no les llega)";
+        detalle.hidden = false;
+        document.getElementById("crear-audiencia-final").disabled = false;
+        marcarEstado("buscada");
+      });
+    });
+
+    function celda(texto, clase) {
+      const td = document.createElement("td");
+      td.textContent = texto;
+      if (clase) td.className = clase;
+      return td;
+    }
+
+    function contarAudiencias() {
+      const total = document.getElementById("audiencia-cuerpo").children.length;
+      document.getElementById("pager-audiencias").textContent = total ? "1-" + total + " / " + total : "0 / 0";
+      document.getElementById("audiencia-vacio").hidden = total > 0;
+      document.getElementById("audiencia-listado").hidden = total === 0;
+    }
+
+    document.getElementById("crear-audiencia-final").addEventListener("click", () => {
+      if (!busquedaActual) return;
+      const { respuestas, resultado } = busquedaActual;
+      const fila = document.createElement("tr");
+      fila.append(
+        celda(respuestas.nombre),
+        celda(respuestas.quien),
+        celda(respuestas.seguros.join(", ")),
+        celda(respuestas.cuando || "-"),
+        celda(String(resultado.conEmail), "o_list_number"),
+        celda(String(resultado.sinEmail), "o_list_number"),
+        celda(new Date().toLocaleDateString("es-AR"))
+      );
+      document.getElementById("audiencia-cuerpo").prepend(fila);
+      contarAudiencias();
+      marcarEstado("creada");
+      mostrar(document.querySelector('[data-vista="audiencia-mis"]'));
+      exito.hidden = false;
+    });
+
+    document.getElementById("descartar-audiencia").addEventListener("click", () => {
+      mostrar(document.querySelector('[data-vista="audiencia-mis"]'));
+    });
+
+    document.getElementById("crear-audiencia").addEventListener("click", () => {
+      mostrar(document.querySelector('[data-vista="audiencia-nueva"]'));
+    });
 
     function cerrarMenus() {
       secciones.forEach((seccion) => {
@@ -206,6 +514,9 @@
       vistas.forEach((vista) => { vista.hidden = vista.id !== opcion.dataset.vista; });
       breadcrumb.textContent = opcion.dataset.crumb;
       barraPasos.hidden = paso === 0;
+      cpAudiencias.hidden = opcion.dataset.vista !== "audiencia-mis";
+      if (opcion.dataset.vista === "audiencia-nueva") reiniciarFormulario();
+      if (opcion.dataset.vista !== "audiencia-mis") exito.hidden = true;
       pasos.forEach((item) => {
         const numero = Number(item.dataset.paso);
         item.classList.toggle("is-current", numero === paso);
