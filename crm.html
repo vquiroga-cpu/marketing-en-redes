@@ -650,7 +650,7 @@
 
     function traerMail(archivo) {
       if (!mailsTraidos.has(archivo)) {
-        mailsTraidos.set(archivo, fetch(carpetaMails + archivo).then((respuesta) => {
+        mailsTraidos.set(archivo, fetch(carpetaMails + archivo, { cache: "no-cache" }).then((respuesta) => {
           if (!respuesta.ok) throw new Error("No se pudo cargar " + archivo);
           return respuesta.text();
         }));
@@ -797,6 +797,7 @@
 
     function ajustarAltoMail() {
       try {
+        iframeMail.style.height = "0px";
         iframeMail.style.height = iframeMail.contentDocument.documentElement.scrollHeight + "px";
       } catch (error) {
         iframeMail.style.height = "640px";
