@@ -654,12 +654,22 @@
       });
     }
 
-    function armarMail(html, modelo, color, asunto, preheader) {
+    const estiloPreheaderVista = "padding:8px 12px;text-align:center;color:#6c757d;font-size:12px;font-family:Arial, Helvetica, sans-serif;";
+
+    // paraVista: en la vista previa el texto de vista previa se ve arriba del mail, para que se note cuando se escribe.
+    // En el mail real queda oculto, como en los modelos de Marketing-emails/.
+    function armarMail(html, modelo, color, asunto, preheader, paraVista) {
       let salida = html;
       Object.keys(datosEjemplo).forEach((clave) => { salida = salida.split(clave).join(datosEjemplo[clave]); });
       modelo.cambiar.forEach((hex) => { salida = salida.split(hex).join(color); });
       salida = salida.replace(/<title>[^<]*<\/title>/, "<title>" + escaparHtml(asunto) + "</title>");
-      salida = salida.replace(/(<div style="display:none[^>]*>)[^<]*(<\/div>)/, "$1" + escaparHtml(preheader).replace(/\$/g, "$$$$") + "$2");
+      const texto = escaparHtml(preheader).replace(/\$/g, "$$$$");
+      if (paraVista) {
+        const estilo = estiloPreheaderVista + (preheader ? "" : "display:none;");
+        salida = salida.replace(/<div style="display:none[^>]*>[^<]*<\/div>/, '<div id="preheader-vista" style="' + estilo + '">' + texto + "</div>");
+      } else {
+        salida = salida.replace(/(<div style="display:none[^>]*>)[^<]*(<\/div>)/, "$1" + texto + "$2");
+      }
       return salida;
     }
 
@@ -688,8 +698,8 @@
       marcoMail.hidden = true;
       traerMail(modelo.archivo).then((html) => {
         if (mio !== numeroDibujo) return;
-        htmlActual = armarMail(html, modelo, r.color.value, r.asunto.value.trim() || modelo.asunto, r.preheader.value.trim() || modelo.preheader);
-        iframeMail.srcdoc = htmlActual;
+        htmlActual = html;
+        iframeMail.srcdoc = armarMail(html, modelo, r.color.value, r.asunto.value.trim() || modelo.asunto, r.preheader.value.trim(), true);
         vacio.hidden = true;
         marcoMail.hidden = false;
         refrescarCrearPlantilla();
@@ -699,13 +709,28 @@
       });
     }
 
-    iframeMail.addEventListener("load", () => {
+    function ajustarAltoMail() {
       try {
         iframeMail.style.height = iframeMail.contentDocument.documentElement.scrollHeight + "px";
       } catch (error) {
         iframeMail.style.height = "640px";
       }
-    });
+    }
+
+    function actualizarPreheaderVista() {
+      try {
+        const lugar = iframeMail.contentDocument.getElementById("preheader-vista");
+        if (!lugar) return;
+        const texto = formPlantilla.elements.preheader.value.trim();
+        lugar.textContent = texto;
+        lugar.style.display = texto ? "block" : "none";
+        ajustarAltoMail();
+      } catch (error) {
+        // Si el mail todavía no cargó, se va a dibujar con el texto actual.
+      }
+    }
+
+    iframeMail.addEventListener("load", ajustarAltoMail);
 
     function dibujarTarjetasModelo() {
       const contenedor = document.getElementById("tarjetas-modelo");
@@ -793,6 +818,7 @@
       else if (!r.asunto.value.trim()) falta = "Falta escribir el asunto.";
       document.getElementById("plantilla-falta").textContent = nombre ? falta : "";
 
+      if (evento && evento.target && evento.target.name === "preheader") actualizarPreheaderVista();
       const cambioColor = evento && evento.target && evento.target.name === "color";
       if (modelo && (cambioModelo || cambioColor)) dibujarMail();
       else refrescarCrearPlantilla();
@@ -858,7 +884,7 @@
           otro.setAttribute("aria-pressed", String(activo));
         });
         marcoMail.classList.toggle("is-celu", boton.dataset.ancho === "celu");
-        setTimeout(() => iframeMail.dispatchEvent(new Event("load")), 50);
+        setTimeout(ajustarAltoMail, 50);
       });
     });
 
@@ -870,7 +896,7 @@
         nombre: r.nombre.value.trim(),
         asunto: r.asunto.value.trim(),
         objetivo: modelo.objetivo + " · " + modelo.nombre,
-        html: htmlActual
+        html: armarMail(htmlActual, modelo, r.color.value, r.asunto.value.trim(), r.preheader.value.trim(), false)
       }));
       contarPlantillas();
       marcarEstadoPlantilla("creada");
