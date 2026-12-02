@@ -279,6 +279,11 @@
                           </label>
                           <p class="hint">Es la frase gris que se ve al lado del asunto.</p>
                         </div>
+                        <fieldset class="paso" id="textos-mail" hidden>
+                          <legend>Escribí con tus palabras</legend>
+                          <p class="hint">Cambiá los textos del mail. El diseño queda igual.</p>
+                          <div id="campos-texto"></div>
+                        </fieldset>
                         <div class="paso">
                           <fieldset>
                             <legend>Color</legend>
@@ -632,6 +637,8 @@
     let modeloMostrado = "";
     let htmlActual = null;
     let numeroDibujo = 0;
+    let camposModelo = "";
+    const contenedorCampos = document.getElementById("campos-texto");
 
     function escaparHtml(texto) {
       return texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -658,9 +665,33 @@
 
     // paraVista: en la vista previa el texto de vista previa se ve arriba del mail, para que se note cuando se escribe.
     // En el mail real queda oculto, como en los modelos de Marketing-emails/.
-    function armarMail(html, modelo, color, asunto, preheader, paraVista) {
+    function conDatosEjemplo(html) {
       let salida = html;
       Object.keys(datosEjemplo).forEach((clave) => { salida = salida.split(clave).join(datosEjemplo[clave]); });
+      return salida;
+    }
+
+    function limpiarTexto(texto) {
+      return texto.replace(/\s+/g, " ").trim();
+    }
+
+    function textoParaMail(clave, valor) {
+      return clave.indexOf("titulo") === 0 ? valor.toUpperCase() : valor;
+    }
+
+    // Lee del modelo las partes que el productor puede escribir con sus palabras.
+    function leerCamposTexto(html) {
+      const doc = new DOMParser().parseFromString(conDatosEjemplo(html), "text/html");
+      return [...doc.querySelectorAll("[data-editable]")].map((el) => ({
+        clave: el.dataset.editable,
+        etiqueta: el.dataset.label,
+        original: limpiarTexto(el.textContent),
+        largo: ["mensaje", "mensaje2", "frase"].includes(el.dataset.editable)
+      }));
+    }
+
+    function armarMail(html, modelo, color, asunto, preheader, paraVista, textos) {
+      let salida = conDatosEjemplo(html);
       modelo.cambiar.forEach((hex) => { salida = salida.split(hex).join(color); });
       salida = salida.replace(/<title>[^<]*<\/title>/, "<title>" + escaparHtml(asunto) + "</title>");
       const texto = escaparHtml(preheader).replace(/\$/g, "$$$$");
@@ -670,12 +701,21 @@
       } else {
         salida = salida.replace(/(<div style="display:none[^>]*>)[^<]*(<\/div>)/, "$1" + texto + "$2");
       }
-      return salida;
+      const cambios = textos || {};
+      if (!Object.keys(cambios).length) return salida;
+      const doc = new DOMParser().parseFromString(salida, "text/html");
+      doc.querySelectorAll("[data-editable]").forEach((el) => {
+        const clave = el.dataset.editable;
+        if (!(clave in cambios)) return;
+        const nuevo = limpiarTexto(cambios[clave]);
+        if (nuevo !== limpiarTexto(el.textContent)) el.textContent = textoParaMail(clave, nuevo);
+      });
+      return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
     }
 
     function refrescarCrearPlantilla() {
       const r = formPlantilla.elements;
-      crearPlantillaFinal.disabled = !(r.nombre.value.trim() && r.modelo.value && r.asunto.value.trim() && r.color.value && htmlActual);
+      crearPlantillaFinal.disabled = !(r.nombre.value.trim() && r.modelo.value && r.asunto.value.trim() && r.color.value && htmlActual && !textoVacio());
     }
 
     function dibujarBandeja() {
@@ -699,7 +739,11 @@
       traerMail(modelo.archivo).then((html) => {
         if (mio !== numeroDibujo) return;
         htmlActual = html;
-        iframeMail.srcdoc = armarMail(html, modelo, r.color.value, r.asunto.value.trim() || modelo.asunto, r.preheader.value.trim(), true);
+        if (camposModelo !== modelo.id) {
+          camposModelo = modelo.id;
+          construirCamposTexto(leerCamposTexto(html));
+        }
+        iframeMail.srcdoc = armarMail(html, modelo, r.color.value, r.asunto.value.trim() || modelo.asunto, r.preheader.value.trim(), true, textosActuales());
         vacio.hidden = true;
         marcoMail.hidden = false;
         refrescarCrearPlantilla();
@@ -707,6 +751,48 @@
         if (mio !== numeroDibujo) return;
         vacio.textContent = "No se pudo cargar el mail. Probá de nuevo.";
       });
+    }
+
+    function textosActuales() {
+      const textos = {};
+      contenedorCampos.querySelectorAll("[data-clave]").forEach((campo) => { textos[campo.dataset.clave] = campo.value; });
+      return textos;
+    }
+
+    function construirCamposTexto(campos) {
+      contenedorCampos.replaceChildren();
+      campos.forEach((campo) => {
+        const etiqueta = document.createElement("label");
+        etiqueta.textContent = campo.etiqueta;
+        const entrada = document.createElement(campo.largo ? "textarea" : "input");
+        if (campo.largo) entrada.rows = campo.clave === "frase" ? 2 : 4;
+        else entrada.type = "text";
+        entrada.className = "o_input";
+        entrada.name = "texto-" + campo.clave;
+        entrada.dataset.clave = campo.clave;
+        entrada.dataset.etiqueta = campo.etiqueta;
+        entrada.value = campo.original;
+        entrada.autocomplete = "off";
+        etiqueta.append(entrada);
+        contenedorCampos.append(etiqueta);
+      });
+      document.getElementById("textos-mail").hidden = !campos.length;
+    }
+
+    function textoVacio() {
+      const vacio = [...contenedorCampos.querySelectorAll("[data-clave]")].find((campo) => campo.dataset.clave !== "titulo2" && !campo.value.trim());
+      return vacio ? vacio.dataset.etiqueta : "";
+    }
+
+    function actualizarTextoVista(campo) {
+      try {
+        const lugar = iframeMail.contentDocument.querySelector('[data-editable="' + campo.dataset.clave + '"]');
+        if (!lugar) return;
+        lugar.textContent = textoParaMail(campo.dataset.clave, limpiarTexto(campo.value));
+        ajustarAltoMail();
+      } catch (error) {
+        // Si el mail todavía no cargó, se va a dibujar con los textos actuales.
+      }
     }
 
     function ajustarAltoMail() {
@@ -795,6 +881,9 @@
       const cambioModelo = (modelo ? modelo.id : "") !== modeloMostrado;
       if (cambioModelo) {
         modeloMostrado = modelo ? modelo.id : "";
+        camposModelo = "";
+        contenedorCampos.replaceChildren();
+        document.getElementById("textos-mail").hidden = true;
         if (modelo) {
           r.asunto.value = modelo.asunto;
           r.preheader.value = modelo.preheader;
@@ -816,9 +905,11 @@
       if (!nombre) falta = "Falta escribir el nombre de la plantilla.";
       else if (!modelo) falta = "Falta elegir qué querés decirles.";
       else if (!r.asunto.value.trim()) falta = "Falta escribir el asunto.";
+      else if (textoVacio()) falta = "Falta completar: " + textoVacio() + ".";
       document.getElementById("plantilla-falta").textContent = nombre ? falta : "";
 
       if (evento && evento.target && evento.target.name === "preheader") actualizarPreheaderVista();
+      if (evento && evento.target && evento.target.dataset && evento.target.dataset.clave) actualizarTextoVista(evento.target);
       const cambioColor = evento && evento.target && evento.target.name === "color";
       if (modelo && (cambioModelo || cambioColor)) dibujarMail();
       else refrescarCrearPlantilla();
@@ -833,6 +924,9 @@
     function reiniciarPlantilla() {
       formPlantilla.reset();
       modeloMostrado = "";
+      camposModelo = "";
+      contenedorCampos.replaceChildren();
+      document.getElementById("textos-mail").hidden = true;
       numeroDibujo += 1;
       htmlActual = null;
       marcarEstadoPlantilla("borrador");
@@ -896,7 +990,7 @@
         nombre: r.nombre.value.trim(),
         asunto: r.asunto.value.trim(),
         objetivo: modelo.objetivo + " · " + modelo.nombre,
-        html: armarMail(htmlActual, modelo, r.color.value, r.asunto.value.trim(), r.preheader.value.trim(), false)
+        html: armarMail(htmlActual, modelo, r.color.value, r.asunto.value.trim(), r.preheader.value.trim(), false, textosActuales())
       }));
       contarPlantillas();
       marcarEstadoPlantilla("creada");
