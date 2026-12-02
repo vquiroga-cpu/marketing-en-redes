@@ -875,3 +875,74 @@ fieldset { margin: 8px 0 0; padding: 0; border: 0; min-width: 0; }
 #paso-buscar { margin-top: 12px; }
 .form-acciones { display: flex; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
 .form-acciones .btn { height: 32px; padding: 0 16px; font-size: 14px; }
+
+.plantilla-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  gap: 8px 28px;
+  align-items: start;
+}
+
+.plantilla-preguntas.o_group { grid-template-columns: 1fr; align-content: start; }
+.grupo-modelos { margin: 10px 0 0; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.grupo-modelos:first-child { margin-top: 0; }
+
+.mail-vista {
+  position: sticky;
+  top: 8px;
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+
+.mail-vista-barra { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.mail-vista-conmutador { display: flex; }
+.mail-vista-conmutador .btn { border-radius: 0; }
+.mail-vista-conmutador .btn:first-child { border-radius: 4px 0 0 4px; }
+.mail-vista-conmutador .btn:last-child { border-radius: 0 4px 4px 0; border-left-width: 0; }
+.btn-secondary.is-active { background: var(--odoo); border-color: var(--odoo); color: #fff; }
+
+.mail-bandeja {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.mail-bandeja-de { font-weight: 700; white-space: nowrap; }
+.mail-bandeja-texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.mail-bandeja-texto strong { color: var(--ink); }
+
+.mail-marco { display: flex; justify-content: center; padding: 12px; background: #f0eeee; border: 1px solid var(--line); }
+.mail-marco iframe { display: block; width: 100%; height: 640px; border: 0; background: #fff; }
+.mail-marco.is-celu iframe { width: 360px; max-width: 100%; }
+
+.mis-plantillas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0 8px;
+}
+
+.tarjeta-plantilla { cursor: default; }
+.mini-mail { position: relative; height: 150px; margin-bottom: 8px; overflow: hidden; background: #f0eeee; border: 1px solid var(--line); }
+.mini-mail iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 600px;
+  height: 620px;
+  border: 0;
+  transform: scale(0.34);
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+@media (max-width: 800px) {
+  .plantilla-layout { grid-template-columns: 1fr; }
+  .mail-vista { position: static; padding-left: 0; border-left: 0; border-top: 1px solid var(--line); padding-top: 8px; }
+}

@@ -78,6 +78,12 @@
             </div>
             <div class="o_cp_pager" id="pager-audiencias">0 / 0</div>
           </div>
+          <div class="o_cp_bottom" id="cp-plantillas" hidden>
+            <div class="o_cp_bottom_left">
+              <button type="button" class="btn btn-primary o-kanban-button-new" id="crear-plantilla">+ Crear</button>
+            </div>
+            <div class="o_cp_pager" id="pager-plantillas">0 / 0</div>
+          </div>
         </div>
 
         <div class="o_content">
@@ -213,8 +219,12 @@
           </section>
 
           <section id="plantilla-mis" hidden>
-            <p class="llegada"><strong>Paso 2 de 4.</strong> Elegí un mail ya escrito o armá el tuyo.</p>
-            <div class="o_kanban_view">
+            <p class="llegada"><strong>Paso 2 de 4.</strong> Elegí un mail ya escrito y ajustá el asunto y el color.</p>
+            <p class="llegada llegada-exito" id="plantilla-exito" role="status" hidden>
+              <span>Listo, tu plantilla está creada. Ahora armá la campaña.</span>
+              <button type="button" class="btn btn-primary" data-ir="campana-mis">Seguir con la campaña</button>
+            </p>
+            <div class="o_kanban_view" id="plantilla-vacio">
               <section class="o_kanban_group">
                 <header class="o_kanban_header">
                   <div class="o_column_title">Mis plantillas <span class="o_kanban_counter">0</span></div>
@@ -224,10 +234,87 @@
                 <p class="o_cta"><button type="button" class="btn btn-primary" data-ir="plantilla-nueva">Elegir una plantilla</button></p>
               </section>
             </div>
+            <div class="mis-plantillas" id="plantilla-listado" hidden></div>
           </section>
 
           <section id="plantilla-nueva" hidden>
-            <p class="llegada"><strong>Paso 2 de 4.</strong> Acá elegís o armás el contenido del mail. Lo armamos en el próximo paso.</p>
+            <p class="llegada"><strong>Paso 2 de 4.</strong> Elegí qué querés decirles. A la derecha ves cómo le llega el mail a tu cliente.</p>
+            <form class="o_form_view" id="form-plantilla" novalidate>
+              <div class="o_form_sheet_bg">
+                <div class="o_form_statusbar" id="estado-plantilla">
+                  <span class="is-current" data-estado="borrador">Borrador</span>
+                  <span data-estado="creada">Creada</span>
+                </div>
+                <div class="o_form_sheet">
+                  <p class="oe_kicker">Nueva</p>
+                  <h1 class="oe_title">Creá tu plantilla</h1>
+                  <div class="plantilla-layout">
+                    <div class="plantilla-preguntas o_group">
+                      <div class="paso">
+                        <label>
+                          ¿Cómo se llama tu plantilla?
+                          <input name="nombre" type="text" class="o_input" placeholder="Por ejemplo, Granizo de octubre" autocomplete="off">
+                        </label>
+                      </div>
+                      <div class="paso">
+                        <fieldset>
+                          <legend>¿Qué querés decirles?</legend>
+                          <p class="hint" id="modelo-bloqueo">Escribí el nombre de la plantilla y se habilitan.</p>
+                          <p class="hint" id="modelo-lista" hidden>Elegí un mail apretando la tarjeta.</p>
+                          <div class="plantillas is-locked" id="tarjetas-modelo"></div>
+                        </fieldset>
+                      </div>
+                      <div id="datos-plantilla" hidden>
+                        <div class="paso">
+                          <label>
+                            Asunto
+                            <input name="asunto" type="text" class="o_input" autocomplete="off">
+                          </label>
+                          <p class="hint">Es lo primero que lee tu cliente en la bandeja de entrada.</p>
+                        </div>
+                        <div class="paso">
+                          <label>
+                            Texto de vista previa
+                            <input name="preheader" type="text" class="o_input" autocomplete="off">
+                          </label>
+                          <p class="hint">Es la frase gris que se ve al lado del asunto.</p>
+                        </div>
+                        <div class="paso">
+                          <fieldset>
+                            <legend>Color</legend>
+                            <div class="swatches" id="colores-plantilla"></div>
+                          </fieldset>
+                        </div>
+                      </div>
+                      <p class="recomendado" id="plantilla-falta" aria-live="polite"></p>
+                    </div>
+
+                    <aside class="mail-vista">
+                      <div class="mail-vista-barra">
+                        <strong>Así le llega a tu cliente</strong>
+                        <div class="mail-vista-conmutador" role="group" aria-label="Tamaño de pantalla">
+                          <button type="button" class="btn btn-secondary is-active" data-ancho="compu" aria-pressed="true">Computadora</button>
+                          <button type="button" class="btn btn-secondary" data-ancho="celu" aria-pressed="false">Celular</button>
+                        </div>
+                      </div>
+                      <div class="mail-bandeja" id="mail-bandeja" hidden>
+                        <span class="mail-bandeja-de" id="bandeja-de"></span>
+                        <span class="mail-bandeja-texto"><strong id="bandeja-asunto"></strong><span id="bandeja-preheader"></span></span>
+                      </div>
+                      <p class="hint" id="mail-vacio">Elegí un mail y acá ves cómo le llega a tu cliente.</p>
+                      <div class="mail-marco" id="mail-marco" hidden>
+                        <iframe id="mail-iframe" title="Vista del mail" sandbox="allow-same-origin"></iframe>
+                      </div>
+                      <p class="hint">Los datos (cliente, productor, fecha) son de ejemplo.</p>
+                    </aside>
+                  </div>
+                  <div class="form-acciones">
+                    <button type="button" class="btn btn-primary" id="crear-plantilla-final" disabled>Crear plantilla</button>
+                    <button type="button" class="btn btn-secondary" id="descartar-plantilla">Descartar</button>
+                  </div>
+                </div>
+              </div>
+            </form>
           </section>
 
           <section id="campana-mis" hidden>
@@ -506,6 +593,299 @@
       });
     }
 
+    // ---- Plantillas de email ----
+    const carpetaMails = "Marketing-emails/";
+    const modelos = [
+      { id: "sumar", archivo: "una-sola-poliza.html", nombre: "Sumá otra cobertura", objetivo: "Mis asegurados", detalle: "Para ofrecer otra cobertura.", asunto: "Tenés una sola póliza", preheader: "Se puede sumar otra cobertura.", color: "#1c1c1c", cambiar: ["#1c1c1c"] },
+      { id: "hogar", archivo: "nuevas-coberturas.html", nombre: "Coberturas para tu hogar", objetivo: "Mis asegurados", detalle: "Para revisar las coberturas del hogar.", asunto: "Coberturas para revisar en tu hogar", preheader: "Incendio, robo, cristales y responsabilidad civil.", color: "#19a463", cambiar: ["#19a463"] },
+      { id: "oferta", archivo: "oferta.html", nombre: "Oferta de auto", objetivo: "Mis asegurados", detalle: "Promo con fecha límite.", asunto: "Hay una oferta de auto, con fecha", preheader: "Este mes, con alguien que te asesora.", color: "#19b4e0", cambiar: ["#19b4e0"] },
+      { id: "granizo", archivo: "granizo.html", nombre: "Granizo", objetivo: "Mis asegurados", detalle: "Un mensaje por el clima.", asunto: "Cuando hay granizo, revisemos el auto", preheader: "Conviene mirar si la póliza lo contempla.", color: "#1c3344", cambiar: ["#1c3344"] },
+      { id: "referidos", archivo: "referidos.html", nombre: "Recomendame", objetivo: "Mis asegurados", detalle: "Para que te recomienden.", asunto: "Si conocés a alguien, recomendame", preheader: "Que me escriba y lo atiendo yo.", color: "#2f62f6", cambiar: ["#2f62f6"] },
+      { id: "presentacion", archivo: "presentacion.html", nombre: "Soy tu productor", objetivo: "Mis asegurados", detalle: "Para decir quién sos.", asunto: "Soy tu productor en BQB", preheader: "Te asesoro para que elijas con calma.", color: "#1c3344", cambiar: ["#1c3344"] },
+      { id: "volve", archivo: "ex-clientes.html", nombre: "Volvé", objetivo: "Ex clientes", detalle: "Para volver a escribirles.", asunto: "Hace tiempo que no hablamos", preheader: "Te puedo asesorar de nuevo.", color: "#7a4550", cambiar: ["#7a4550"] },
+      { id: "renovacion", archivo: "renovacion.html", nombre: "Renová tu auto", objetivo: "Vencimientos próximos", detalle: "La póliza está por vencer.", asunto: "Tu póliza de auto está por vencer", preheader: "La renovamos juntos.", color: "#e23b32", cambiar: ["#e23b32", "#1c3344"] }
+    ];
+    const coloresBQB = [
+      { nombre: "Azul BQB", hex: "#1c3344" }, { nombre: "Celeste", hex: "#19b4e0" }, { nombre: "Rojo", hex: "#e23b32" },
+      { nombre: "Negro", hex: "#1c1c1c" }, { nombre: "Bordó", hex: "#7a4550" }, { nombre: "Azul rey", hex: "#2f62f6" },
+      { nombre: "Verde", hex: "#19a463" }
+    ];
+    const datosEjemplo = {
+      "{{ object.name or 'Cliente' }}": "María",
+      "[NOMBRE_PRODUCTOR]": "Victoria Quiroga",
+      "[TEL_PRODUCTOR]": "261 555 0123",
+      "[MAIL_PRODUCTOR]": "victoria@ejemplo.com",
+      "[MATRICULA_SSN]": "12345",
+      "[FECHA_LIMITE]": "30 de abril",
+      "[RAMO_ACTUAL]": "Auto",
+      "[RAMO_A_SUMAR]": "Hogar",
+      "[URL_WHATSAPP]": "#",
+      "[URL_FOTO_PRODUCTOR]": "#"
+    };
+    const formPlantilla = document.getElementById("form-plantilla");
+    const cpPlantillas = document.getElementById("cp-plantillas");
+    const exitoPlantilla = document.getElementById("plantilla-exito");
+    const marcoMail = document.getElementById("mail-marco");
+    const iframeMail = document.getElementById("mail-iframe");
+    const crearPlantillaFinal = document.getElementById("crear-plantilla-final");
+    const mailsTraidos = new Map();
+    let modeloMostrado = "";
+    let htmlActual = null;
+    let numeroDibujo = 0;
+
+    function escaparHtml(texto) {
+      return texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function modeloElegido() {
+      return modelos.find((modelo) => modelo.id === formPlantilla.elements.modelo.value) || null;
+    }
+
+    function traerMail(archivo) {
+      if (!mailsTraidos.has(archivo)) {
+        mailsTraidos.set(archivo, fetch(carpetaMails + archivo).then((respuesta) => {
+          if (!respuesta.ok) throw new Error("No se pudo cargar " + archivo);
+          return respuesta.text();
+        }));
+      }
+      return mailsTraidos.get(archivo).catch((error) => {
+        mailsTraidos.delete(archivo);
+        throw error;
+      });
+    }
+
+    function armarMail(html, modelo, color, asunto, preheader) {
+      let salida = html;
+      Object.keys(datosEjemplo).forEach((clave) => { salida = salida.split(clave).join(datosEjemplo[clave]); });
+      modelo.cambiar.forEach((hex) => { salida = salida.split(hex).join(color); });
+      salida = salida.replace(/<title>[^<]*<\/title>/, "<title>" + escaparHtml(asunto) + "</title>");
+      salida = salida.replace(/(<div style="display:none[^>]*>)[^<]*(<\/div>)/, "$1" + escaparHtml(preheader).replace(/\$/g, "$$$$") + "$2");
+      return salida;
+    }
+
+    function refrescarCrearPlantilla() {
+      const r = formPlantilla.elements;
+      crearPlantillaFinal.disabled = !(r.nombre.value.trim() && r.modelo.value && r.asunto.value.trim() && r.color.value && htmlActual);
+    }
+
+    function dibujarBandeja() {
+      const r = formPlantilla.elements;
+      document.getElementById("bandeja-de").textContent = "Victoria Quiroga";
+      document.getElementById("bandeja-asunto").textContent = r.asunto.value.trim() || "(sin asunto)";
+      document.getElementById("bandeja-preheader").textContent = r.preheader.value.trim() ? " - " + r.preheader.value.trim() : "";
+    }
+
+    function dibujarMail() {
+      const modelo = modeloElegido();
+      const r = formPlantilla.elements;
+      htmlActual = null;
+      refrescarCrearPlantilla();
+      if (!modelo || !r.color.value) return;
+      const mio = ++numeroDibujo;
+      const vacio = document.getElementById("mail-vacio");
+      vacio.hidden = false;
+      vacio.textContent = "Cargando el mail...";
+      marcoMail.hidden = true;
+      traerMail(modelo.archivo).then((html) => {
+        if (mio !== numeroDibujo) return;
+        htmlActual = armarMail(html, modelo, r.color.value, r.asunto.value.trim() || modelo.asunto, r.preheader.value.trim() || modelo.preheader);
+        iframeMail.srcdoc = htmlActual;
+        vacio.hidden = true;
+        marcoMail.hidden = false;
+        refrescarCrearPlantilla();
+      }).catch(() => {
+        if (mio !== numeroDibujo) return;
+        vacio.textContent = "No se pudo cargar el mail. Probá de nuevo.";
+      });
+    }
+
+    iframeMail.addEventListener("load", () => {
+      try {
+        iframeMail.style.height = iframeMail.contentDocument.documentElement.scrollHeight + "px";
+      } catch (error) {
+        iframeMail.style.height = "640px";
+      }
+    });
+
+    function dibujarTarjetasModelo() {
+      const contenedor = document.getElementById("tarjetas-modelo");
+      contenedor.replaceChildren();
+      let objetivoActual = "";
+      modelos.forEach((modelo) => {
+        if (modelo.objetivo !== objetivoActual) {
+          objetivoActual = modelo.objetivo;
+          const titulo = document.createElement("p");
+          titulo.className = "grupo-modelos";
+          titulo.textContent = objetivoActual;
+          contenedor.append(titulo);
+        }
+        const etiqueta = document.createElement("label");
+        etiqueta.className = "plantilla plantilla-sola";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "modelo";
+        radio.value = modelo.id;
+        radio.disabled = true;
+        const copia = document.createElement("span");
+        copia.className = "plantilla-copy";
+        const nombre = document.createElement("strong");
+        nombre.textContent = modelo.nombre;
+        const detalle = document.createElement("small");
+        detalle.textContent = modelo.detalle;
+        copia.append(nombre, detalle);
+        etiqueta.append(radio, copia);
+        contenedor.append(etiqueta);
+      });
+    }
+
+    function dibujarColores() {
+      const contenedor = document.getElementById("colores-plantilla");
+      contenedor.replaceChildren();
+      coloresBQB.forEach((color) => {
+        const etiqueta = document.createElement("label");
+        etiqueta.className = "swatch";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "color";
+        radio.value = color.hex;
+        const nombre = document.createElement("span");
+        nombre.textContent = color.nombre;
+        const muestra = document.createElement("i");
+        muestra.style.background = color.hex;
+        muestra.title = color.nombre;
+        etiqueta.append(radio, nombre, muestra);
+        contenedor.append(etiqueta);
+      });
+    }
+
+    function actualizarPlantilla(evento) {
+      const r = formPlantilla.elements;
+      const nombre = r.nombre.value.trim();
+      formPlantilla.querySelectorAll('input[name="modelo"]').forEach((radio) => { radio.disabled = !nombre; });
+      document.getElementById("tarjetas-modelo").classList.toggle("is-locked", !nombre);
+      document.getElementById("modelo-bloqueo").hidden = Boolean(nombre);
+      document.getElementById("modelo-lista").hidden = !nombre;
+
+      const modelo = modeloElegido();
+      const cambioModelo = (modelo ? modelo.id : "") !== modeloMostrado;
+      if (cambioModelo) {
+        modeloMostrado = modelo ? modelo.id : "";
+        if (modelo) {
+          r.asunto.value = modelo.asunto;
+          r.preheader.value = modelo.preheader;
+          formPlantilla.querySelector('input[name="color"][value="' + modelo.color + '"]').checked = true;
+        }
+      }
+      document.getElementById("datos-plantilla").hidden = !modelo;
+      document.getElementById("mail-bandeja").hidden = !modelo;
+      if (!modelo) {
+        marcoMail.hidden = true;
+        document.getElementById("mail-vacio").hidden = false;
+        document.getElementById("mail-vacio").textContent = "Elegí un mail y acá ves cómo le llega a tu cliente.";
+        htmlActual = null;
+      } else {
+        dibujarBandeja();
+      }
+
+      let falta = "";
+      if (!nombre) falta = "Falta escribir el nombre de la plantilla.";
+      else if (!modelo) falta = "Falta elegir qué querés decirles.";
+      else if (!r.asunto.value.trim()) falta = "Falta escribir el asunto.";
+      document.getElementById("plantilla-falta").textContent = nombre ? falta : "";
+
+      const cambioColor = evento && evento.target && evento.target.name === "color";
+      if (modelo && (cambioModelo || cambioColor)) dibujarMail();
+      else refrescarCrearPlantilla();
+    }
+
+    function marcarEstadoPlantilla(estado) {
+      document.querySelectorAll("#estado-plantilla span").forEach((span) => {
+        span.classList.toggle("is-current", span.dataset.estado === estado);
+      });
+    }
+
+    function reiniciarPlantilla() {
+      formPlantilla.reset();
+      modeloMostrado = "";
+      numeroDibujo += 1;
+      htmlActual = null;
+      marcarEstadoPlantilla("borrador");
+      actualizarPlantilla();
+    }
+
+    function contarPlantillas() {
+      const total = document.getElementById("plantilla-listado").children.length;
+      document.getElementById("pager-plantillas").textContent = total ? "1-" + total + " / " + total : "0 / 0";
+      document.getElementById("plantilla-vacio").hidden = total > 0;
+      document.getElementById("plantilla-listado").hidden = total === 0;
+    }
+
+    function tarjetaPlantilla(registro) {
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "o_kanban_record tarjeta-plantilla";
+      const mini = document.createElement("div");
+      mini.className = "mini-mail";
+      const miniatura = document.createElement("iframe");
+      miniatura.title = "Miniatura de " + registro.nombre;
+      miniatura.setAttribute("sandbox", "allow-same-origin");
+      miniatura.tabIndex = -1;
+      miniatura.srcdoc = registro.html;
+      mini.append(miniatura);
+      const titulo = document.createElement("strong");
+      titulo.className = "o_kanban_record_title";
+      titulo.textContent = registro.nombre;
+      const asunto = document.createElement("span");
+      asunto.className = "o_kanban_record_subtitle";
+      asunto.textContent = "Asunto: " + registro.asunto;
+      const para = document.createElement("span");
+      para.className = "badge";
+      para.textContent = registro.objetivo;
+      tarjeta.append(mini, titulo, asunto, para);
+      return tarjeta;
+    }
+
+    dibujarTarjetasModelo();
+    dibujarColores();
+    formPlantilla.addEventListener("submit", (evento) => evento.preventDefault());
+    formPlantilla.addEventListener("input", actualizarPlantilla);
+    formPlantilla.addEventListener("change", actualizarPlantilla);
+
+    document.querySelectorAll(".mail-vista-conmutador button").forEach((boton) => {
+      boton.addEventListener("click", () => {
+        document.querySelectorAll(".mail-vista-conmutador button").forEach((otro) => {
+          const activo = otro === boton;
+          otro.classList.toggle("is-active", activo);
+          otro.setAttribute("aria-pressed", String(activo));
+        });
+        marcoMail.classList.toggle("is-celu", boton.dataset.ancho === "celu");
+        setTimeout(() => iframeMail.dispatchEvent(new Event("load")), 50);
+      });
+    });
+
+    crearPlantillaFinal.addEventListener("click", () => {
+      if (crearPlantillaFinal.disabled) return;
+      const r = formPlantilla.elements;
+      const modelo = modeloElegido();
+      document.getElementById("plantilla-listado").prepend(tarjetaPlantilla({
+        nombre: r.nombre.value.trim(),
+        asunto: r.asunto.value.trim(),
+        objetivo: modelo.objetivo + " · " + modelo.nombre,
+        html: htmlActual
+      }));
+      contarPlantillas();
+      marcarEstadoPlantilla("creada");
+      mostrar(document.querySelector('[data-vista="plantilla-mis"]'));
+      exitoPlantilla.hidden = false;
+    });
+
+    document.getElementById("descartar-plantilla").addEventListener("click", () => {
+      mostrar(document.querySelector('[data-vista="plantilla-mis"]'));
+    });
+
+    document.getElementById("crear-plantilla").addEventListener("click", () => {
+      mostrar(document.querySelector('[data-vista="plantilla-nueva"]'));
+    });
+
     function mostrar(opcion) {
       const paso = Number(opcion.dataset.paso);
       const seccion = opcion.closest(".o_menu_sections > .o-dropdown");
@@ -517,6 +897,9 @@
       cpAudiencias.hidden = opcion.dataset.vista !== "audiencia-mis";
       if (opcion.dataset.vista === "audiencia-nueva") reiniciarFormulario();
       if (opcion.dataset.vista !== "audiencia-mis") exito.hidden = true;
+      cpPlantillas.hidden = opcion.dataset.vista !== "plantilla-mis";
+      if (opcion.dataset.vista === "plantilla-nueva") reiniciarPlantilla();
+      if (opcion.dataset.vista !== "plantilla-mis") exitoPlantilla.hidden = true;
       pasos.forEach((item) => {
         const numero = Number(item.dataset.paso);
         item.classList.toggle("is-current", numero === paso);
