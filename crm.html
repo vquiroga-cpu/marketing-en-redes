@@ -414,11 +414,29 @@
                     <aside class="mail-vista">
                       <div class="mail-vista-barra">
                         <strong>Así le llega a tu cliente</strong>
-                        <div class="mail-vista-conmutador" id="conmutador-campana" role="group" aria-label="Tamaño de pantalla">
-                          <button type="button" class="btn btn-secondary is-active" data-ancho="compu" aria-pressed="true">Computadora</button>
+                        <div class="mail-vista-conmutador" id="conmutador-campana" role="group" aria-label="Cómo verlo">
+                          <button type="button" class="btn btn-secondary is-active" data-ancho="notificacion" aria-pressed="true">Notificación</button>
+                          <button type="button" class="btn btn-secondary" data-ancho="compu" aria-pressed="false">Computadora</button>
                           <button type="button" class="btn btn-secondary" data-ancho="celu" aria-pressed="false">Celular</button>
                         </div>
                       </div>
+                      <div class="celu-bloqueado" id="campana-notificacion" hidden>
+                        <div class="celu-pantalla">
+                          <p class="celu-hora" id="notif-hora">--:--</p>
+                          <p class="celu-fecha" id="notif-fecha">Elegí cuándo se envía</p>
+                          <div class="notif-tarjeta">
+                            <div class="notif-cabecera">
+                              <span class="notif-icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path fill="currentColor" d="M3 6h18v12H3zm2 2v.5l7 4.5 7-4.5V8zm14 3.1-7 4.4-7-4.4V16h14z"/></svg></span>
+                              <span>Correo</span>
+                              <span class="notif-ahora">ahora</span>
+                            </div>
+                            <strong class="notif-de" id="notif-de">Victoria Quiroga</strong>
+                            <strong class="notif-asunto" id="notif-asunto"></strong>
+                            <span class="notif-texto" id="notif-texto"></span>
+                          </div>
+                        </div>
+                      </div>
+                      <p class="hint" id="campana-notificacion-nota" hidden>Así le aparece a tu cliente en el celular cuando llega el mail. Si lo toca, se abre el mail completo (mirá Computadora o Celular).</p>
                       <div class="mail-bandeja" id="campana-bandeja" hidden>
                         <span class="mail-bandeja-de" id="campana-de">Victoria Quiroga</span>
                         <span class="mail-bandeja-texto"><strong id="campana-bandeja-asunto"></strong><span id="campana-bandeja-preheader"></span></span>
@@ -1201,6 +1219,7 @@
     const campanasCreadas = [];
     let ultimaCampana = null;
     let plantillaVista = null;
+    let vistaCampana = "notificacion";
     const formCampana = document.getElementById("form-campana");
     const cpCampanas = document.getElementById("cp-campanas");
     const exitoCampana = document.getElementById("campana-exito");
@@ -1303,7 +1322,23 @@
       }
     });
 
-    conectarConmutador(document.getElementById("conmutador-campana"), marcoCampana, ajustarAltoCampana);
+    function marcarBotonVistaCampana(vista) {
+      document.querySelectorAll("#conmutador-campana button").forEach((boton) => {
+        const activo = boton.dataset.ancho === vista;
+        boton.classList.toggle("is-active", activo);
+        boton.setAttribute("aria-pressed", String(activo));
+      });
+    }
+
+    document.querySelectorAll("#conmutador-campana button").forEach((boton) => {
+      boton.addEventListener("click", () => {
+        vistaCampana = boton.dataset.ancho;
+        marcarBotonVistaCampana(vistaCampana);
+        marcoCampana.classList.toggle("is-celu", vistaCampana === "celu");
+        actualizarCampana();
+        setTimeout(ajustarAltoCampana, 50);
+      });
+    });
 
     function actualizarCampana() {
       const r = valoresCampana();
@@ -1328,10 +1363,19 @@
 
       // Notificación: aparece cuando ya hay plantilla, y se actualiza solo si cambia la plantilla.
       document.getElementById("campana-vacio-vista").hidden = Boolean(plantilla);
-      document.getElementById("campana-bandeja").hidden = !plantilla;
-      marcoCampana.hidden = !plantilla;
+      const enNotificacion = vistaCampana === "notificacion";
+      document.getElementById("campana-notificacion").hidden = !(plantilla && enNotificacion);
+      document.getElementById("campana-notificacion-nota").hidden = !(plantilla && enNotificacion);
+      document.getElementById("campana-bandeja").hidden = !(plantilla && !enNotificacion);
+      marcoCampana.hidden = !(plantilla && !enNotificacion);
       document.getElementById("campana-cambiar").hidden = !plantilla;
+      const fechaEnvio = r.fecha ? new Date(r.fecha) : null;
+      const fechaValida = fechaEnvio && !Number.isNaN(fechaEnvio.getTime());
+      document.getElementById("notif-hora").textContent = fechaValida ? fechaEnvio.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false }) : "--:--";
+      document.getElementById("notif-fecha").textContent = fechaValida ? fechaEnvio.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }) : "Elegí cuándo se envía";
       if (plantilla) {
+        document.getElementById("notif-asunto").textContent = plantilla.asunto;
+        document.getElementById("notif-texto").textContent = plantilla.preheader;
         document.getElementById("campana-bandeja-asunto").textContent = plantilla.asunto;
         document.getElementById("campana-bandeja-preheader").textContent = plantilla.preheader ? " - " + plantilla.preheader : "";
         if (plantillaVista !== plantilla) {
@@ -1358,11 +1402,8 @@
       plantillaVista = null;
       formCampana.elements.fecha.min = aTextoLocal(new Date());
       marcoCampana.classList.remove("is-celu");
-      document.querySelectorAll("#conmutador-campana button").forEach((boton) => {
-        const activo = boton.dataset.ancho === "compu";
-        boton.classList.toggle("is-active", activo);
-        boton.setAttribute("aria-pressed", String(activo));
-      });
+      vistaCampana = "notificacion";
+      marcarBotonVistaCampana(vistaCampana);
       dibujarTarjetasCampana();
       marcarEstadoCampana("borrador");
       actualizarCampana();
