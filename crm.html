@@ -816,7 +816,17 @@
       }
     }
 
-    iframeMail.addEventListener("load", ajustarAltoMail);
+    iframeMail.addEventListener("load", () => {
+      ajustarAltoMail();
+      // Las imágenes (como el logo) pueden terminar de cargar después: se vuelve a medir el alto.
+      try {
+        iframeMail.contentDocument.querySelectorAll("img").forEach((imagen) => {
+          if (!imagen.complete) imagen.addEventListener("load", ajustarAltoMail);
+        });
+      } catch (error) {
+        // Sin acceso al mail, queda el alto por defecto.
+      }
+    });
 
     function dibujarTarjetasModelo() {
       const contenedor = document.getElementById("tarjetas-modelo");
