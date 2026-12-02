@@ -84,6 +84,12 @@
             </div>
             <div class="o_cp_pager" id="pager-plantillas">0 / 0</div>
           </div>
+          <div class="o_cp_bottom" id="cp-campanas" hidden>
+            <div class="o_cp_bottom_left">
+              <button type="button" class="btn btn-primary o-kanban-button-new" id="crear-campana">+ Crear</button>
+            </div>
+            <div class="o_cp_pager" id="pager-campanas">0 / 0</div>
+          </div>
         </div>
 
         <div class="o_content">
@@ -324,7 +330,11 @@
 
           <section id="campana-mis" hidden>
             <p class="llegada"><strong>Paso 3 de 4.</strong> Juntá tu audiencia con tu plantilla y listo.</p>
-            <div class="o_kanban_view">
+            <p class="llegada llegada-exito" id="campana-exito" role="status" hidden>
+              <span id="campana-exito-texto">Listo, tu campaña está armada. Ahora mandala a aprobar.</span>
+              <button type="button" class="btn btn-primary" id="enviar-campana-exito">Enviar a aprobar</button>
+            </p>
+            <div class="o_kanban_view" id="campana-vacio">
               <section class="o_kanban_group">
                 <header class="o_kanban_header">
                   <div class="o_column_title">Mis campañas <span class="o_kanban_counter">0</span></div>
@@ -334,13 +344,99 @@
                 <p class="o_cta"><button type="button" class="btn btn-primary" data-ir="campana-nueva">Crear mi campaña</button></p>
               </section>
             </div>
+            <div class="o_list_view o_list_scroll" id="campana-listado" hidden>
+              <table class="o_list_table">
+                <thead>
+                  <tr>
+                    <th>Campaña</th>
+                    <th>Audiencia</th>
+                    <th>Plantilla</th>
+                    <th>Se envía el</th>
+                    <th>Estado</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="campana-cuerpo"></tbody>
+              </table>
+            </div>
           </section>
 
           <section id="campana-nueva" hidden>
-            <p class="llegada"><strong>Paso 3 de 4.</strong> Acá elegís la plantilla y la audiencia de tu campaña. La armamos en el próximo paso.</p>
-            <p class="llegada-nota">Falta elegir la plantilla y la audiencia.</p>
-            <p class="o_cta"><button type="button" class="btn btn-primary" disabled>Enviar a aprobar</button></p>
-            <p class="llegada-nota">Cuando la campaña esté completa, este botón se activa.</p>
+            <p class="llegada"><strong>Paso 3 de 4.</strong> Elegí la audiencia, la plantilla y cuándo se envía. A la derecha ves la notificación que le llega a tu cliente.</p>
+            <form class="o_form_view" id="form-campana" novalidate>
+              <div class="o_form_sheet_bg">
+                <div class="o_form_statusbar" id="estado-campana">
+                  <span class="is-current" data-estado="borrador">Borrador</span>
+                  <span data-estado="lista">Lista</span>
+                  <span data-estado="creada">Creada</span>
+                </div>
+                <div class="o_form_sheet">
+                  <p class="oe_kicker">Nueva</p>
+                  <h1 class="oe_title">Armá tu campaña</h1>
+                  <div class="plantilla-layout">
+                    <div class="plantilla-preguntas o_group">
+                      <div class="paso">
+                        <label>
+                          ¿Cómo se llama tu campaña?
+                          <input name="nombre" type="text" class="o_input" placeholder="Por ejemplo, Oferta de abril" autocomplete="off">
+                        </label>
+                      </div>
+                      <div class="paso" id="paso-campana-audiencia" hidden>
+                        <fieldset>
+                          <legend>¿A qué audiencia le escribís?</legend>
+                          <p class="hint" id="campana-sin-audiencias" hidden>Todavía no creaste audiencias. <button type="button" class="btn btn-secondary" data-ir="audiencia-nueva">Crear audiencia</button></p>
+                          <div class="plantillas" id="tarjetas-audiencia-campana"></div>
+                        </fieldset>
+                      </div>
+                      <div class="paso" id="paso-campana-plantilla" hidden>
+                        <fieldset>
+                          <legend>¿Qué mail le mandás?</legend>
+                          <p class="hint" id="campana-sin-plantillas" hidden>Todavía no creaste plantillas. <button type="button" class="btn btn-secondary" data-ir="plantilla-nueva">Crear plantilla</button></p>
+                          <div class="plantillas" id="tarjetas-plantilla-campana"></div>
+                        </fieldset>
+                      </div>
+                      <div class="paso" id="paso-campana-fecha" hidden>
+                        <label>
+                          ¿Cuándo se envía?
+                          <input name="fecha" type="datetime-local" class="o_input">
+                        </label>
+                        <p class="hint">Se envía en esa fecha y hora, una vez aprobada la campaña.</p>
+                      </div>
+                      <p class="recomendado" id="campana-falta" aria-live="polite"></p>
+                      <dl class="brief" id="campana-resumen" hidden>
+                        <dt>Audiencia</dt><dd id="res-campana-audiencia"></dd>
+                        <dt>Plantilla</dt><dd id="res-campana-plantilla"></dd>
+                        <dt>Asunto</dt><dd id="res-campana-asunto"></dd>
+                        <dt>Se envía el</dt><dd id="res-campana-fecha"></dd>
+                      </dl>
+                    </div>
+
+                    <aside class="mail-vista">
+                      <div class="mail-vista-barra">
+                        <strong>Así le llega a tu cliente</strong>
+                        <div class="mail-vista-conmutador" id="conmutador-campana" role="group" aria-label="Tamaño de pantalla">
+                          <button type="button" class="btn btn-secondary is-active" data-ancho="compu" aria-pressed="true">Computadora</button>
+                          <button type="button" class="btn btn-secondary" data-ancho="celu" aria-pressed="false">Celular</button>
+                        </div>
+                      </div>
+                      <div class="mail-bandeja" id="campana-bandeja" hidden>
+                        <span class="mail-bandeja-de" id="campana-de">Victoria Quiroga</span>
+                        <span class="mail-bandeja-texto"><strong id="campana-bandeja-asunto"></strong><span id="campana-bandeja-preheader"></span></span>
+                      </div>
+                      <p class="hint" id="campana-vacio-vista">Cuando elijas la plantilla, acá ves cómo le llega a tu cliente.</p>
+                      <div class="mail-marco" id="campana-marco" hidden>
+                        <iframe id="campana-iframe" title="Mail que recibe el cliente" sandbox="allow-same-origin"></iframe>
+                      </div>
+                      <p class="hint" id="campana-cambiar" hidden><button type="button" class="btn btn-secondary" data-ir="plantilla-mis">Cambiar el asunto o el texto</button></p>
+                    </aside>
+                  </div>
+                  <div class="form-acciones">
+                    <button type="button" class="btn btn-primary" id="crear-campana-final" disabled>Crear campaña</button>
+                    <button type="button" class="btn btn-secondary" id="descartar-campana">Descartar</button>
+                  </div>
+                </div>
+              </div>
+            </form>
           </section>
 
           <section id="aprobacion" hidden>
@@ -348,10 +444,11 @@
             <div class="o_kanban_view">
               <section class="o_kanban_group">
                 <header class="o_kanban_header">
-                  <div class="o_column_title">En espera <span class="o_kanban_counter">0</span></div>
+                  <div class="o_column_title">En espera <span class="o_kanban_counter" id="espera-contador">0</span></div>
                   <div class="o_kanban_progressbar" aria-hidden="true"><i class="is-todo"></i></div>
                 </header>
-                <p class="disenos-vacio">No tenés campañas en espera.</p>
+                <p class="disenos-vacio" id="espera-vacio">No tenés campañas en espera.</p>
+                <div id="espera-lista"></div>
               </section>
               <section class="o_kanban_group">
                 <header class="o_kanban_header">
@@ -576,6 +673,13 @@
         celda(String(resultado.sinEmail), "o_list_number"),
         celda(new Date().toLocaleDateString("es-AR"))
       );
+      audienciasCreadas.push({
+        nombre: respuestas.nombre,
+        quien: respuestas.quien,
+        seguros: respuestas.seguros.join(", "),
+        conEmail: resultado.conEmail,
+        sinEmail: resultado.sinEmail
+      });
       document.getElementById("audiencia-cuerpo").prepend(fila);
       contarAudiencias();
       marcarEstado("creada");
@@ -981,28 +1085,34 @@
     formPlantilla.addEventListener("input", actualizarPlantilla);
     formPlantilla.addEventListener("change", actualizarPlantilla);
 
-    document.querySelectorAll(".mail-vista-conmutador button").forEach((boton) => {
-      boton.addEventListener("click", () => {
-        document.querySelectorAll(".mail-vista-conmutador button").forEach((otro) => {
-          const activo = otro === boton;
-          otro.classList.toggle("is-active", activo);
-          otro.setAttribute("aria-pressed", String(activo));
+    function conectarConmutador(grupo, marco, alCambiar) {
+      grupo.querySelectorAll("button").forEach((boton) => {
+        boton.addEventListener("click", () => {
+          grupo.querySelectorAll("button").forEach((otro) => {
+            const activo = otro === boton;
+            otro.classList.toggle("is-active", activo);
+            otro.setAttribute("aria-pressed", String(activo));
+          });
+          marco.classList.toggle("is-celu", boton.dataset.ancho === "celu");
+          setTimeout(alCambiar, 50);
         });
-        marcoMail.classList.toggle("is-celu", boton.dataset.ancho === "celu");
-        setTimeout(ajustarAltoMail, 50);
       });
-    });
+    }
+    conectarConmutador(document.querySelector("#form-plantilla .mail-vista-conmutador"), marcoMail, ajustarAltoMail);
 
     crearPlantillaFinal.addEventListener("click", () => {
       if (crearPlantillaFinal.disabled) return;
       const r = formPlantilla.elements;
       const modelo = modeloElegido();
-      document.getElementById("plantilla-listado").prepend(tarjetaPlantilla({
+      const registro = {
         nombre: r.nombre.value.trim(),
         asunto: r.asunto.value.trim(),
+        preheader: r.preheader.value.trim(),
         objetivo: modelo.objetivo + " · " + modelo.nombre,
         html: armarMail(htmlActual, modelo, r.color.value, r.asunto.value.trim(), r.preheader.value.trim(), false, textosActuales())
-      }));
+      };
+      plantillasCreadas.push(registro);
+      document.getElementById("plantilla-listado").prepend(tarjetaPlantilla(registro));
       contarPlantillas();
       marcarEstadoPlantilla("creada");
       mostrar(document.querySelector('[data-vista="plantilla-mis"]'));
@@ -1031,6 +1141,9 @@
       cpPlantillas.hidden = opcion.dataset.vista !== "plantilla-mis";
       if (opcion.dataset.vista === "plantilla-nueva") reiniciarPlantilla();
       if (opcion.dataset.vista !== "plantilla-mis") exitoPlantilla.hidden = true;
+      cpCampanas.hidden = opcion.dataset.vista !== "campana-mis";
+      if (opcion.dataset.vista === "campana-nueva") reiniciarCampana();
+      if (opcion.dataset.vista !== "campana-mis") exitoCampana.hidden = true;
       pasos.forEach((item) => {
         const numero = Number(item.dataset.paso);
         item.classList.toggle("is-current", numero === paso);
@@ -1081,6 +1194,272 @@
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") cerrarMenus();
     });
+
+    // ---- Campañas ----
+    const audienciasCreadas = [];
+    const plantillasCreadas = [];
+    const campanasCreadas = [];
+    let ultimaCampana = null;
+    let plantillaVista = null;
+    const formCampana = document.getElementById("form-campana");
+    const cpCampanas = document.getElementById("cp-campanas");
+    const exitoCampana = document.getElementById("campana-exito");
+    const marcoCampana = document.getElementById("campana-marco");
+    const iframeCampana = document.getElementById("campana-iframe");
+    const crearCampanaFinal = document.getElementById("crear-campana-final");
+
+    function aTextoLocal(fecha) {
+      const dos = (numero) => String(numero).padStart(2, "0");
+      return fecha.getFullYear() + "-" + dos(fecha.getMonth() + 1) + "-" + dos(fecha.getDate()) + "T" + dos(fecha.getHours()) + ":" + dos(fecha.getMinutes());
+    }
+
+    function formatoFecha(texto) {
+      return new Date(texto).toLocaleString("es-AR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function marcarEstadoCampana(estado) {
+      document.querySelectorAll("#estado-campana span").forEach((span) => {
+        span.classList.toggle("is-current", span.dataset.estado === estado);
+      });
+    }
+
+    function tarjetaCampana(grupo, valor, titulo, detalle, html) {
+      const etiqueta = document.createElement("label");
+      etiqueta.className = "plantilla plantilla-sola";
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = grupo;
+      radio.value = valor;
+      const copia = document.createElement("span");
+      copia.className = "plantilla-copy";
+      const nombre = document.createElement("strong");
+      nombre.textContent = titulo;
+      const small = document.createElement("small");
+      small.textContent = detalle;
+      copia.append(nombre, small);
+      if (html) {
+        const mini = document.createElement("div");
+        mini.className = "mini-mail";
+        mini.style.width = "204px";
+        mini.style.marginTop = "6px";
+        const miniatura = document.createElement("iframe");
+        miniatura.title = "Miniatura de " + titulo;
+        miniatura.setAttribute("sandbox", "allow-same-origin");
+        miniatura.tabIndex = -1;
+        miniatura.srcdoc = html;
+        mini.append(miniatura);
+        copia.append(mini);
+      }
+      etiqueta.append(radio, copia);
+      return etiqueta;
+    }
+
+    function dibujarTarjetasCampana() {
+      const contenedorAudiencias = document.getElementById("tarjetas-audiencia-campana");
+      contenedorAudiencias.replaceChildren();
+      document.getElementById("campana-sin-audiencias").hidden = audienciasCreadas.length > 0;
+      audienciasCreadas.forEach((audiencia, indice) => {
+        contenedorAudiencias.append(tarjetaCampana("audiencia", String(indice), audiencia.nombre, audiencia.quien + " · " + audiencia.seguros + " · " + audiencia.conEmail + " con email", ""));
+      });
+
+      const contenedorPlantillas = document.getElementById("tarjetas-plantilla-campana");
+      contenedorPlantillas.replaceChildren();
+      document.getElementById("campana-sin-plantillas").hidden = plantillasCreadas.length > 0;
+      plantillasCreadas.forEach((plantilla, indice) => {
+        contenedorPlantillas.append(tarjetaCampana("plantilla", String(indice), plantilla.nombre, "Asunto: " + plantilla.asunto, plantilla.html));
+      });
+    }
+
+    function valoresCampana() {
+      const elegido = (grupo) => {
+        const marcado = formCampana.querySelector('input[name="' + grupo + '"]:checked');
+        return marcado ? marcado.value : "";
+      };
+      return {
+        nombre: formCampana.elements.nombre.value.trim(),
+        audiencia: elegido("audiencia"),
+        plantilla: elegido("plantilla"),
+        fecha: formCampana.elements.fecha.value
+      };
+    }
+
+    function ajustarAltoCampana() {
+      try {
+        iframeCampana.style.height = "0px";
+        iframeCampana.style.height = iframeCampana.contentDocument.documentElement.scrollHeight + "px";
+      } catch (error) {
+        iframeCampana.style.height = "640px";
+      }
+    }
+
+    iframeCampana.addEventListener("load", () => {
+      ajustarAltoCampana();
+      try {
+        iframeCampana.contentDocument.querySelectorAll("img").forEach((imagen) => {
+          if (!imagen.complete) imagen.addEventListener("load", ajustarAltoCampana);
+        });
+      } catch (error) {
+        // Sin acceso al mail, queda el alto por defecto.
+      }
+    });
+
+    conectarConmutador(document.getElementById("conmutador-campana"), marcoCampana, ajustarAltoCampana);
+
+    function actualizarCampana() {
+      const r = valoresCampana();
+      const audiencia = r.audiencia !== "" ? audienciasCreadas[Number(r.audiencia)] : null;
+      const plantilla = r.plantilla !== "" ? plantillasCreadas[Number(r.plantilla)] : null;
+      const hayNombre = r.nombre !== "";
+
+      document.getElementById("paso-campana-audiencia").hidden = !hayNombre;
+      document.getElementById("paso-campana-plantilla").hidden = !(hayNombre && audiencia);
+      document.getElementById("paso-campana-fecha").hidden = !(hayNombre && audiencia && plantilla);
+
+      let falta = "";
+      if (!hayNombre) falta = "Falta escribir el nombre de la campaña.";
+      else if (!audienciasCreadas.length) falta = "Todavía no creaste audiencias. Creá una en el paso 1.";
+      else if (!audiencia) falta = "Falta elegir la audiencia.";
+      else if (!plantillasCreadas.length) falta = "Todavía no creaste plantillas. Creá una en el paso 2.";
+      else if (!plantilla) falta = "Falta elegir la plantilla.";
+      else if (!r.fecha) falta = "Falta elegir cuándo se envía.";
+      else if (new Date(r.fecha) <= new Date()) falta = "La fecha tiene que ser en el futuro.";
+      document.getElementById("campana-falta").textContent = hayNombre ? falta : "";
+      const completa = falta === "";
+
+      // Notificación: aparece cuando ya hay plantilla, y se actualiza solo si cambia la plantilla.
+      document.getElementById("campana-vacio-vista").hidden = Boolean(plantilla);
+      document.getElementById("campana-bandeja").hidden = !plantilla;
+      marcoCampana.hidden = !plantilla;
+      document.getElementById("campana-cambiar").hidden = !plantilla;
+      if (plantilla) {
+        document.getElementById("campana-bandeja-asunto").textContent = plantilla.asunto;
+        document.getElementById("campana-bandeja-preheader").textContent = plantilla.preheader ? " - " + plantilla.preheader : "";
+        if (plantillaVista !== plantilla) {
+          plantillaVista = plantilla;
+          iframeCampana.srcdoc = plantilla.html;
+        }
+      } else {
+        plantillaVista = null;
+      }
+
+      document.getElementById("campana-resumen").hidden = !completa;
+      if (completa) {
+        document.getElementById("res-campana-audiencia").textContent = audiencia.nombre + " (" + audiencia.conEmail + " con email)";
+        document.getElementById("res-campana-plantilla").textContent = plantilla.nombre;
+        document.getElementById("res-campana-asunto").textContent = plantilla.asunto;
+        document.getElementById("res-campana-fecha").textContent = formatoFecha(r.fecha);
+      }
+      crearCampanaFinal.disabled = !completa;
+      marcarEstadoCampana(completa ? "lista" : "borrador");
+    }
+
+    function reiniciarCampana() {
+      formCampana.reset();
+      plantillaVista = null;
+      formCampana.elements.fecha.min = aTextoLocal(new Date());
+      marcoCampana.classList.remove("is-celu");
+      document.querySelectorAll("#conmutador-campana button").forEach((boton) => {
+        const activo = boton.dataset.ancho === "compu";
+        boton.classList.toggle("is-active", activo);
+        boton.setAttribute("aria-pressed", String(activo));
+      });
+      dibujarTarjetasCampana();
+      marcarEstadoCampana("borrador");
+      actualizarCampana();
+    }
+
+    formCampana.addEventListener("submit", (evento) => evento.preventDefault());
+    formCampana.addEventListener("input", actualizarCampana);
+    formCampana.addEventListener("change", actualizarCampana);
+
+    function enviarAprobar(campana) {
+      campana.estado = "En espera";
+      dibujarCampanas();
+      dibujarEspera();
+    }
+
+    function dibujarCampanas() {
+      const cuerpo = document.getElementById("campana-cuerpo");
+      cuerpo.replaceChildren();
+      campanasCreadas.forEach((campana) => {
+        const fila = document.createElement("tr");
+        const accion = document.createElement("td");
+        if (campana.estado === "Borrador") {
+          const boton = document.createElement("button");
+          boton.type = "button";
+          boton.className = "btn btn-primary";
+          boton.textContent = "Enviar a aprobar";
+          boton.addEventListener("click", () => {
+            exitoCampana.hidden = true;
+            enviarAprobar(campana);
+          });
+          accion.append(boton);
+        }
+        fila.append(celda(campana.nombre), celda(campana.audiencia), celda(campana.plantilla), celda(formatoFecha(campana.fecha)), celda(campana.estado), accion);
+        cuerpo.append(fila);
+      });
+      const total = campanasCreadas.length;
+      document.getElementById("pager-campanas").textContent = total ? "1-" + total + " / " + total : "0 / 0";
+      document.getElementById("campana-vacio").hidden = total > 0;
+      document.getElementById("campana-listado").hidden = total === 0;
+    }
+
+    function dibujarEspera() {
+      const lista = document.getElementById("espera-lista");
+      lista.replaceChildren();
+      const enEspera = campanasCreadas.filter((campana) => campana.estado === "En espera");
+      enEspera.forEach((campana) => {
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "o_kanban_record";
+        const titulo = document.createElement("strong");
+        titulo.className = "o_kanban_record_title";
+        titulo.textContent = campana.nombre;
+        const detalle = document.createElement("span");
+        detalle.className = "o_kanban_record_subtitle";
+        detalle.textContent = "Audiencia: " + campana.audiencia + " · Plantilla: " + campana.plantilla;
+        const envio = document.createElement("span");
+        envio.className = "badge";
+        envio.textContent = "Se envía el " + formatoFecha(campana.fecha);
+        tarjeta.append(titulo, detalle, envio);
+        lista.append(tarjeta);
+      });
+      document.getElementById("espera-vacio").hidden = enEspera.length > 0;
+      document.getElementById("espera-contador").textContent = String(enEspera.length);
+    }
+
+    crearCampanaFinal.addEventListener("click", () => {
+      if (crearCampanaFinal.disabled) return;
+      const r = valoresCampana();
+      const audiencia = audienciasCreadas[Number(r.audiencia)];
+      const plantilla = plantillasCreadas[Number(r.plantilla)];
+      const campana = { nombre: r.nombre, audiencia: audiencia.nombre, plantilla: plantilla.nombre, fecha: r.fecha, estado: "Borrador" };
+      campanasCreadas.unshift(campana);
+      ultimaCampana = campana;
+      dibujarCampanas();
+      marcarEstadoCampana("creada");
+      mostrar(document.querySelector('[data-vista="campana-mis"]'));
+      document.getElementById("campana-exito-texto").textContent = "Listo, tu campaña está armada. Ahora mandala a aprobar.";
+      document.getElementById("enviar-campana-exito").hidden = false;
+      exitoCampana.hidden = false;
+    });
+
+    document.getElementById("enviar-campana-exito").addEventListener("click", () => {
+      if (!ultimaCampana) return;
+      enviarAprobar(ultimaCampana);
+      document.getElementById("campana-exito-texto").textContent = "Listo, tu campaña quedó en espera de aprobación. La ves en Estado de mis campañas.";
+      document.getElementById("enviar-campana-exito").hidden = true;
+    });
+
+    document.getElementById("descartar-campana").addEventListener("click", () => {
+      mostrar(document.querySelector('[data-vista="campana-mis"]'));
+    });
+
+    document.getElementById("crear-campana").addEventListener("click", () => {
+      mostrar(document.querySelector('[data-vista="campana-nueva"]'));
+    });
+
+    dibujarCampanas();
+    dibujarEspera();
 
     mostrar(document.querySelector('[data-vista="audiencia-mis"]'));
   </script>
