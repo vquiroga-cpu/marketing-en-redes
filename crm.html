@@ -458,8 +458,8 @@
           </section>
 
           <section id="aprobacion" hidden>
-            <p class="llegada"><strong>Paso 4 de 4.</strong> Acá ves en qué paso está tu campaña y si ya se lanzó.</p>
-            <div class="o_kanban_view">
+            <p class="llegada" id="aprobacion-intro"><strong>Paso 4 de 4.</strong> Acá ves en qué paso está tu campaña y si ya se lanzó. Tocá una campaña para ver todo el detalle.</p>
+            <div class="o_kanban_view" id="tablero-aprobacion">
               <section class="o_kanban_group">
                 <header class="o_kanban_header">
                   <div class="o_column_title">En espera <span class="o_kanban_counter" id="espera-contador">0</span></div>
@@ -470,20 +470,63 @@
               </section>
               <section class="o_kanban_group">
                 <header class="o_kanban_header">
-                  <div class="o_column_title">Aprobándose <span class="o_kanban_counter">0</span></div>
+                  <div class="o_column_title">Aprobándose <span class="o_kanban_counter" id="aprobando-contador">0</span></div>
                   <div class="o_kanban_progressbar" aria-hidden="true"><i class="is-doing"></i></div>
                 </header>
-                <p class="disenos-vacio">No tenés campañas aprobándose.</p>
+                <p class="disenos-vacio" id="aprobando-vacio">No tenés campañas aprobándose.</p>
+                <div id="aprobando-lista"></div>
               </section>
               <section class="o_kanban_group">
                 <header class="o_kanban_header">
-                  <div class="o_column_title">Publicado <span class="o_kanban_counter">0</span></div>
+                  <div class="o_column_title">Publicado <span class="o_kanban_counter" id="publicado-contador">0</span></div>
                   <div class="o_kanban_progressbar" aria-hidden="true"><i class="is-done"></i></div>
                 </header>
-                <p class="disenos-vacio">Todavía no se lanzó ninguna campaña.</p>
+                <p class="disenos-vacio" id="publicado-vacio">Todavía no se lanzó ninguna campaña.</p>
+                <div id="publicado-lista"></div>
               </section>
             </div>
-            <p class="o_cta"><button type="button" class="btn btn-primary" data-ir="campana-mis">Ir a mis campañas</button></p>
+            <p class="o_cta" id="aprobacion-cta"><button type="button" class="btn btn-primary" data-ir="campana-mis">Ir a mis campañas</button></p>
+
+            <article class="o_form_view" id="ticket-campana" hidden>
+              <div class="o_form_sheet_bg">
+                <div class="o_form_statusbar" id="ticket-estado">
+                  <span data-estado="En espera">En espera</span>
+                  <span data-estado="Aprobándose">Aprobándose</span>
+                  <span data-estado="Publicado">Publicado</span>
+                </div>
+                <div class="o_form_sheet">
+                  <p class="oe_kicker">Te llegó esta campaña</p>
+                  <h1 class="oe_title" id="ticket-titulo"></h1>
+                  <p class="llegada-nota" id="ticket-nota"></p>
+                  <div class="vista-previa-resumen ticket-recuento" aria-label="A cuántas personas les llega">
+                    <p><strong id="ticket-total">0</strong><span>Personas en la audiencia</span></p>
+                    <p><strong id="ticket-con">0</strong><span>Con email: les llega el mail</span></p>
+                    <p><strong id="ticket-sin">0</strong><span>Sin email: no les llega</span></p>
+                  </div>
+                  <div class="plantilla-layout">
+                    <dl class="brief" id="ticket-datos"></dl>
+                    <aside class="mail-vista">
+                      <div class="mail-vista-barra">
+                        <strong>Así le llega a tu cliente</strong>
+                        <div class="mail-vista-conmutador" id="conmutador-ticket" role="group" aria-label="Tamaño de pantalla">
+                          <button type="button" class="btn btn-secondary is-active" data-ancho="compu" aria-pressed="true">Computadora</button>
+                          <button type="button" class="btn btn-secondary" data-ancho="celu" aria-pressed="false">Celular</button>
+                        </div>
+                      </div>
+                      <div class="mail-marco" id="ticket-marco">
+                        <iframe id="ticket-iframe" title="Mail de la campaña" sandbox="allow-same-origin"></iframe>
+                      </div>
+                      <p class="hint">Los datos del cliente son de ejemplo.</p>
+                    </aside>
+                  </div>
+                  <div class="form-acciones">
+                    <button type="button" class="btn btn-primary" id="ticket-avanzar"></button>
+                    <button type="button" class="btn btn-secondary" id="ticket-volver">Volver al tablero</button>
+                    <p class="ticket-final" id="ticket-final" hidden>Esta campaña ya se lanzó.</p>
+                  </div>
+                </div>
+              </div>
+            </article>
           </section>
 
           <section id="config-productores" hidden>
@@ -695,6 +738,8 @@
         nombre: respuestas.nombre,
         quien: respuestas.quien,
         seguros: respuestas.seguros.join(", "),
+        cuando: respuestas.cuando || "",
+        total: resultado.total,
         conEmail: resultado.conEmail,
         sinEmail: resultado.sinEmail
       });
@@ -1162,6 +1207,7 @@
       cpCampanas.hidden = opcion.dataset.vista !== "campana-mis";
       if (opcion.dataset.vista === "campana-nueva") reiniciarCampana();
       if (opcion.dataset.vista !== "campana-mis") exitoCampana.hidden = true;
+      if (opcion.dataset.vista === "aprobacion") cerrarTicket();
       pasos.forEach((item) => {
         const numero = Number(item.dataset.paso);
         item.classList.toggle("is-current", numero === paso);
@@ -1415,8 +1461,9 @@
 
     function enviarAprobar(campana) {
       campana.estado = "En espera";
+      campana.enviadaAprobar = new Date();
       dibujarCampanas();
-      dibujarEspera();
+      dibujarTablero();
     }
 
     function dibujarCampanas() {
@@ -1445,35 +1492,189 @@
       document.getElementById("campana-listado").hidden = total === 0;
     }
 
-    function dibujarEspera() {
-      const lista = document.getElementById("espera-lista");
-      lista.replaceChildren();
-      const enEspera = campanasCreadas.filter((campana) => campana.estado === "En espera");
-      enEspera.forEach((campana) => {
-        const tarjeta = document.createElement("article");
-        tarjeta.className = "o_kanban_record";
-        const titulo = document.createElement("strong");
-        titulo.className = "o_kanban_record_title";
-        titulo.textContent = campana.nombre;
-        const detalle = document.createElement("span");
-        detalle.className = "o_kanban_record_subtitle";
-        detalle.textContent = "Audiencia: " + campana.audiencia + " · Plantilla: " + campana.plantilla;
-        const envio = document.createElement("span");
-        envio.className = "badge";
-        envio.textContent = "Se envía el " + formatoFecha(campana.fecha);
-        tarjeta.append(titulo, detalle, envio);
-        lista.append(tarjeta);
+    const columnasTablero = [
+      { estado: "En espera", prefijo: "espera" },
+      { estado: "Aprobándose", prefijo: "aprobando" },
+      { estado: "Publicado", prefijo: "publicado" }
+    ];
+    const siguienteEstado = { "En espera": "Aprobándose", "Aprobándose": "Publicado" };
+    const textoAvanzar = { "En espera": "Pasar a Aprobándose", "Aprobándose": "Publicar" };
+    const notaTicket = {
+      "En espera": "Revisala y pasala a Aprobándose.",
+      "Aprobándose": "Cuando esté todo bien, publicala.",
+      "Publicado": "Esta campaña ya se lanzó."
+    };
+    const ticketCampana = document.getElementById("ticket-campana");
+    const marcoTicket = document.getElementById("ticket-marco");
+    const iframeTicket = document.getElementById("ticket-iframe");
+    let ticketAbierto = null;
+    let ticketHtmlMostrado = null;
+
+    function tarjetaTicket(campana) {
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "o_kanban_record";
+      tarjeta.tabIndex = 0;
+      tarjeta.setAttribute("role", "button");
+      tarjeta.setAttribute("aria-label", "Ver el detalle de " + campana.nombre);
+      const titulo = document.createElement("strong");
+      titulo.className = "o_kanban_record_title";
+      titulo.textContent = campana.nombre;
+      const detalle = document.createElement("span");
+      detalle.className = "o_kanban_record_subtitle";
+      detalle.textContent = "Audiencia: " + campana.audiencia + " · Plantilla: " + campana.plantilla;
+      const envio = document.createElement("span");
+      envio.className = "badge";
+      envio.textContent = "Se envía el " + formatoFecha(campana.fecha);
+      tarjeta.append(titulo, detalle, envio);
+      tarjeta.addEventListener("click", () => abrirTicket(campana));
+      tarjeta.addEventListener("keydown", (evento) => {
+        if (evento.key === "Enter" || evento.key === " ") {
+          evento.preventDefault();
+          abrirTicket(campana);
+        }
       });
-      document.getElementById("espera-vacio").hidden = enEspera.length > 0;
-      document.getElementById("espera-contador").textContent = String(enEspera.length);
+      return tarjeta;
     }
+
+    function dibujarTablero() {
+      columnasTablero.forEach((columna) => {
+        const lista = document.getElementById(columna.prefijo + "-lista");
+        lista.replaceChildren();
+        const delEstado = campanasCreadas.filter((campana) => campana.estado === columna.estado);
+        delEstado.forEach((campana) => lista.append(tarjetaTicket(campana)));
+        document.getElementById(columna.prefijo + "-vacio").hidden = delEstado.length > 0;
+        document.getElementById(columna.prefijo + "-contador").textContent = String(delEstado.length);
+      });
+    }
+
+    function ajustarAltoTicket() {
+      try {
+        iframeTicket.style.height = "0px";
+        iframeTicket.style.height = iframeTicket.contentDocument.documentElement.scrollHeight + "px";
+      } catch (error) {
+        iframeTicket.style.height = "640px";
+      }
+    }
+
+    iframeTicket.addEventListener("load", () => {
+      ajustarAltoTicket();
+      try {
+        iframeTicket.contentDocument.querySelectorAll("img").forEach((imagen) => {
+          if (!imagen.complete) imagen.addEventListener("load", ajustarAltoTicket);
+        });
+      } catch (error) {
+        // Sin acceso al mail, queda el alto por defecto.
+      }
+    });
+
+    conectarConmutador(document.getElementById("conmutador-ticket"), marcoTicket, ajustarAltoTicket);
+
+    function llenarTicket(campana) {
+      document.querySelectorAll("#ticket-estado span").forEach((paso) => {
+        paso.classList.toggle("is-current", paso.dataset.estado === campana.estado);
+      });
+      document.getElementById("ticket-titulo").textContent = campana.nombre;
+      document.getElementById("ticket-nota").textContent = "De " + campana.productor + ". " + notaTicket[campana.estado];
+      document.getElementById("ticket-total").textContent = String(campana.total);
+      document.getElementById("ticket-con").textContent = String(campana.conEmail);
+      document.getElementById("ticket-sin").textContent = String(campana.sinEmail);
+
+      const datos = document.getElementById("ticket-datos");
+      datos.replaceChildren();
+      const filas = [
+        ["Productor", campana.productor],
+        ["Audiencia", campana.audiencia],
+        ["A quiénes", campana.quien],
+        ["Seguro", campana.seguros],
+        ["Cuándo", campana.cuando || "-"],
+        ["Plantilla", campana.plantilla],
+        ["Asunto", campana.asunto],
+        ["Texto de vista previa", campana.preheader || "-"],
+        ["Se envía el", formatoFecha(campana.fecha)],
+        ["Enviada a aprobar el", campana.enviadaAprobar ? formatoFecha(campana.enviadaAprobar) : "-"]
+      ];
+      if (campana.publicada) filas.push(["Publicada el", formatoFecha(campana.publicada)]);
+      filas.forEach(([etiqueta, valor]) => {
+        const dt = document.createElement("dt");
+        dt.textContent = etiqueta;
+        const dd = document.createElement("dd");
+        dd.textContent = valor;
+        datos.append(dt, dd);
+      });
+
+      const avanzar = document.getElementById("ticket-avanzar");
+      const hayProximo = Boolean(siguienteEstado[campana.estado]);
+      avanzar.hidden = !hayProximo;
+      avanzar.textContent = textoAvanzar[campana.estado] || "";
+      document.getElementById("ticket-final").hidden = hayProximo;
+
+      if (ticketHtmlMostrado !== campana) {
+        ticketHtmlMostrado = campana;
+        iframeTicket.srcdoc = campana.html;
+      }
+    }
+
+    function abrirTicket(campana) {
+      ticketAbierto = campana;
+      document.getElementById("aprobacion-intro").hidden = true;
+      document.getElementById("tablero-aprobacion").hidden = true;
+      document.getElementById("aprobacion-cta").hidden = true;
+      ticketCampana.hidden = false;
+      marcoTicket.classList.remove("is-celu");
+      document.querySelectorAll("#conmutador-ticket button").forEach((boton) => {
+        const activo = boton.dataset.ancho === "compu";
+        boton.classList.toggle("is-active", activo);
+        boton.setAttribute("aria-pressed", String(activo));
+      });
+      ticketHtmlMostrado = null;
+      llenarTicket(campana);
+      ticketCampana.scrollIntoView({ block: "start" });
+    }
+
+    function cerrarTicket() {
+      ticketAbierto = null;
+      ticketCampana.hidden = true;
+      document.getElementById("aprobacion-intro").hidden = false;
+      document.getElementById("tablero-aprobacion").hidden = false;
+      document.getElementById("aprobacion-cta").hidden = false;
+    }
+
+    document.getElementById("ticket-avanzar").addEventListener("click", () => {
+      if (!ticketAbierto || !siguienteEstado[ticketAbierto.estado]) return;
+      ticketAbierto.estado = siguienteEstado[ticketAbierto.estado];
+      if (ticketAbierto.estado === "Publicado") ticketAbierto.publicada = new Date();
+      dibujarCampanas();
+      dibujarTablero();
+      llenarTicket(ticketAbierto);
+    });
+
+    document.getElementById("ticket-volver").addEventListener("click", cerrarTicket);
 
     crearCampanaFinal.addEventListener("click", () => {
       if (crearCampanaFinal.disabled) return;
       const r = valoresCampana();
       const audiencia = audienciasCreadas[Number(r.audiencia)];
       const plantilla = plantillasCreadas[Number(r.plantilla)];
-      const campana = { nombre: r.nombre, audiencia: audiencia.nombre, plantilla: plantilla.nombre, fecha: r.fecha, estado: "Borrador" };
+      const campana = {
+        nombre: r.nombre,
+        audiencia: audiencia.nombre,
+        plantilla: plantilla.nombre,
+        fecha: r.fecha,
+        estado: "Borrador",
+        productor: "Victoria Quiroga",
+        quien: audiencia.quien,
+        seguros: audiencia.seguros,
+        cuando: audiencia.cuando,
+        total: audiencia.total,
+        conEmail: audiencia.conEmail,
+        sinEmail: audiencia.sinEmail,
+        asunto: plantilla.asunto,
+        preheader: plantilla.preheader,
+        html: plantilla.html,
+        creada: new Date(),
+        enviadaAprobar: null,
+        publicada: null
+      };
       campanasCreadas.unshift(campana);
       ultimaCampana = campana;
       dibujarCampanas();
@@ -1500,7 +1701,7 @@
     });
 
     dibujarCampanas();
-    dibujarEspera();
+    dibujarTablero();
 
     mostrar(document.querySelector('[data-vista="audiencia-mis"]'));
   </script>

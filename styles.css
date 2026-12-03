@@ -1013,3 +1013,10 @@ fieldset { margin: 8px 0 0; padding: 0; border: 0; min-width: 0; }
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+
+/* Ticket de campaña (Aprobación) */
+.ticket-recuento { flex-wrap: wrap; gap: 12px 40px; margin: 16px 0 20px; padding: 14px 16px; background: #f4f7f8; border-left: 3px solid var(--odoo); }
+.ticket-recuento strong { font-size: 34px; line-height: 1.1; color: var(--ink); }
+.ticket-recuento span { color: var(--muted); }
+.ticket-final { margin: 0; align-self: center; color: var(--muted); }
+.o_kanban_record:focus-visible { outline: 2px solid var(--odoo); outline-offset: 2px; }
