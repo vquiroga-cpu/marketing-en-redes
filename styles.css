@@ -681,6 +681,7 @@ a.o_kanban_record:hover { border-color: var(--odoo); }
 
 .o_input:focus { outline: 0; border-bottom-color: var(--odoo); }
 fieldset { margin: 8px 0 0; padding: 0; border: 0; min-width: 0; }
+.colores-grupo + .colores-grupo { margin-top: 18px; }
 
 .o_radio {
   display: flex;

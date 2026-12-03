@@ -291,10 +291,7 @@
                           <div id="campos-texto"></div>
                         </fieldset>
                         <div class="paso">
-                          <fieldset>
-                            <legend>Color</legend>
-                            <div class="swatches" id="colores-plantilla"></div>
-                          </fieldset>
+                          <div id="colores-plantilla"></div>
                         </div>
                       </div>
                       <p class="recomendado" id="plantilla-falta" aria-live="polite"></p>
@@ -768,19 +765,26 @@
     // ---- Plantillas de email ----
     const carpetaMails = "Marketing-emails/";
     const modelos = [
-      { id: "sumar", archivo: "una-sola-poliza.html", nombre: "Sumá otra cobertura", objetivo: "Mis asegurados", detalle: "Para ofrecer otra cobertura.", asunto: "Tenés una sola póliza", preheader: "Se puede sumar otra cobertura.", color: "#1c1c1c", cambiar: ["#1c1c1c"] },
-      { id: "hogar", archivo: "nuevas-coberturas.html", nombre: "Coberturas para tu hogar", objetivo: "Mis asegurados", detalle: "Para revisar las coberturas del hogar.", asunto: "Coberturas para revisar en tu hogar", preheader: "Incendio, robo, cristales y responsabilidad civil.", color: "#19a463", cambiar: ["#19a463"] },
-      { id: "oferta", archivo: "oferta.html", nombre: "Oferta de auto", objetivo: "Mis asegurados", detalle: "Promo con fecha límite.", asunto: "Hay una oferta de auto, con fecha", preheader: "Este mes, con alguien que te asesora.", color: "#19b4e0", cambiar: ["#19b4e0"] },
-      { id: "granizo", archivo: "granizo.html", nombre: "Granizo", objetivo: "Mis asegurados", detalle: "Un mensaje por el clima.", asunto: "Cuando hay granizo, revisemos el auto", preheader: "Conviene mirar si la póliza lo contempla.", color: "#1c3344", cambiar: ["#1c3344"] },
-      { id: "referidos", archivo: "referidos.html", nombre: "Recomendame", objetivo: "Mis asegurados", detalle: "Para que te recomienden.", asunto: "Si conocés a alguien, recomendame", preheader: "Que me escriba y lo atiendo yo.", color: "#2f62f6", cambiar: ["#2f62f6"] },
-      { id: "presentacion", archivo: "presentacion.html", nombre: "Soy tu productor", objetivo: "Mis asegurados", detalle: "Para decir quién sos.", asunto: "Soy tu productor en BQB", preheader: "Te asesoro para que elijas con calma.", color: "#1c3344", cambiar: ["#1c3344"] },
-      { id: "volve", archivo: "ex-clientes.html", nombre: "Volvé", objetivo: "Ex clientes", detalle: "Para volver a escribirles.", asunto: "Hace tiempo que no hablamos", preheader: "Te puedo asesorar de nuevo.", color: "#7a4550", cambiar: ["#7a4550"] },
-      { id: "renovacion", archivo: "renovacion.html", nombre: "Renová tu auto", objetivo: "Vencimientos próximos", detalle: "La póliza está por vencer.", asunto: "Tu póliza de auto está por vencer", preheader: "La renovamos juntos.", color: "#e23b32", cambiar: ["#e23b32", "#1c3344"] }
+      { id: "sumar", archivo: "una-sola-poliza.html", nombre: "Sumá otra cobertura", objetivo: "Mis asegurados", detalle: "Para ofrecer otra cobertura.", asunto: "Tenés una sola póliza", preheader: "Se puede sumar otra cobertura.", colores: { titulo: "#1c1c1c", seguro: "#e23b32", boton: "#1c1c1c" } },
+      { id: "hogar", archivo: "nuevas-coberturas.html", nombre: "Coberturas para tu hogar", objetivo: "Mis asegurados", detalle: "Para revisar las coberturas del hogar.", asunto: "Coberturas para revisar en tu hogar", preheader: "Incendio, robo, cristales y responsabilidad civil.", colores: { titulo: "#19a463", seguro: "#19a463", boton: "#1c3344" } },
+      { id: "oferta", archivo: "oferta.html", nombre: "Oferta de auto", objetivo: "Mis asegurados", detalle: "Promo con fecha límite.", asunto: "Hay una oferta de auto, con fecha", preheader: "Este mes, con alguien que te asesora.", colores: { titulo: "#19b4e0", boton: "#1c1c1c" } },
+      { id: "granizo", archivo: "granizo.html", nombre: "Granizo", objetivo: "Mis asegurados", detalle: "Un mensaje por el clima.", asunto: "Cuando hay granizo, revisemos el auto", preheader: "Conviene mirar si la póliza lo contempla.", colores: { titulo: "#1c3344", boton: "#1c3344" } },
+      { id: "referidos", archivo: "referidos.html", nombre: "Recomendame", objetivo: "Mis asegurados", detalle: "Para que te recomienden.", asunto: "Si conocés a alguien, recomendame", preheader: "Que me escriba y lo atiendo yo.", colores: { titulo: "#2f62f6", boton: "#2f62f6" } },
+      { id: "presentacion", archivo: "presentacion.html", nombre: "Soy tu productor", objetivo: "Mis asegurados", detalle: "Para decir quién sos.", asunto: "Soy tu productor en BQB", preheader: "Te asesoro para que elijas con calma.", colores: { titulo: "#1c3344", boton: "#1c3344" } },
+      { id: "volve", archivo: "ex-clientes.html", nombre: "Volvé", objetivo: "Ex clientes", detalle: "Para volver a escribirles.", asunto: "Hace tiempo que no hablamos", preheader: "Te puedo asesorar de nuevo.", colores: { titulo: "#7a4550", boton: "#7a4550" } },
+      { id: "renovacion", archivo: "renovacion.html", nombre: "Renová tu auto", objetivo: "Vencimientos próximos", detalle: "La póliza está por vencer.", asunto: "Tu póliza de auto está por vencer", preheader: "La renovamos juntos.", colores: { titulo: "#e23b32", boton: "#1c3344" } }
     ];
     const coloresBQB = [
       { nombre: "Azul BQB", hex: "#1c3344" }, { nombre: "Celeste", hex: "#19b4e0" }, { nombre: "Rojo", hex: "#e23b32" },
       { nombre: "Negro", hex: "#1c1c1c" }, { nombre: "Bordó", hex: "#7a4550" }, { nombre: "Azul rey", hex: "#2f62f6" },
       { nombre: "Verde", hex: "#19a463" }
+    ];
+    // Cada grupo es una parte del mail que el productor puede cambiar de color.
+    // Un modelo solo muestra los grupos que tiene (por ejemplo, "seguro" solo en "Sumá otra cobertura" y "Coberturas para tu hogar").
+    const gruposColor = [
+      { clave: "titulo", nombre: "Color del título" },
+      { clave: "seguro", nombre: "Color del bloque del seguro" },
+      { clave: "boton", nombre: "Color del botón" }
     ];
     const datosEjemplo = {
       "{{ object.name or 'Cliente' }}": "María",
@@ -857,9 +861,8 @@
       }));
     }
 
-    function armarMail(html, modelo, color, asunto, preheader, paraVista, textos) {
+    function armarMail(html, modelo, colores, asunto, preheader, paraVista, textos) {
       let salida = conDatosEjemplo(html);
-      modelo.cambiar.forEach((hex) => { salida = salida.split(hex).join(color); });
       salida = salida.replace(/<title>[^<]*<\/title>/, "<title>" + escaparHtml(asunto) + "</title>");
       const texto = escaparHtml(preheader).replace(/\$/g, "$$$$");
       if (paraVista) {
@@ -869,8 +872,16 @@
         salida = salida.replace(/(<div style="display:none[^>]*>)[^<]*(<\/div>)/, "$1" + texto + "$2");
       }
       const cambios = textos || {};
-      if (!Object.keys(cambios).length) return salida;
       const doc = new DOMParser().parseFromString(salida, "text/html");
+      // Los colores van en los elementos marcados con data-color: "titulo", "seguro" o "boton".
+      // data-color-en dice qué parte pintar: el fondo (por defecto), el texto o el borde.
+      Object.keys(colores).forEach((grupo) => {
+        doc.querySelectorAll('[data-color="' + grupo + '"]').forEach((el) => {
+          const parte = el.dataset.colorEn;
+          const propiedad = parte === "borde" ? "borderBottomColor" : parte === "texto" ? "color" : "backgroundColor";
+          el.style[propiedad] = colores[grupo];
+        });
+      });
       doc.querySelectorAll("[data-editable]").forEach((el) => {
         const clave = el.dataset.editable;
         if (!(clave in cambios)) return;
@@ -880,9 +891,22 @@
       return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
     }
 
+    // Devuelve el color elegido para cada grupo del modelo, o null si falta alguno.
+    function coloresElegidos() {
+      const modelo = modeloElegido();
+      if (!modelo) return null;
+      const colores = {};
+      for (const clave of Object.keys(modelo.colores)) {
+        const radio = formPlantilla.querySelector('input[name="color-' + clave + '"]:checked');
+        if (!radio) return null;
+        colores[clave] = radio.value;
+      }
+      return colores;
+    }
+
     function refrescarCrearPlantilla() {
       const r = formPlantilla.elements;
-      crearPlantillaFinal.disabled = !(r.nombre.value.trim() && r.modelo.value && r.asunto.value.trim() && r.color.value && htmlActual && !textoVacio());
+      crearPlantillaFinal.disabled = !(r.nombre.value.trim() && r.modelo.value && r.asunto.value.trim() && coloresElegidos() && htmlActual && !textoVacio());
     }
 
     function dibujarBandeja() {
@@ -897,7 +921,8 @@
       const r = formPlantilla.elements;
       htmlActual = null;
       refrescarCrearPlantilla();
-      if (!modelo || !r.color.value) return;
+      const colores = coloresElegidos();
+      if (!modelo || !colores) return;
       const mio = ++numeroDibujo;
       const vacio = document.getElementById("mail-vacio");
       vacio.hidden = false;
@@ -910,7 +935,7 @@
           camposModelo = modelo.id;
           construirCamposTexto(leerCamposTexto(html));
         }
-        iframeMail.srcdoc = armarMail(html, modelo, r.color.value, r.asunto.value.trim() || modelo.asunto, r.preheader.value.trim(), true, textosActuales());
+        iframeMail.srcdoc = armarMail(html, modelo, colores, r.asunto.value.trim() || modelo.asunto, r.preheader.value.trim(), true, textosActuales());
         vacio.hidden = true;
         marcoMail.hidden = false;
         refrescarCrearPlantilla();
@@ -1030,20 +1055,31 @@
     function dibujarColores() {
       const contenedor = document.getElementById("colores-plantilla");
       contenedor.replaceChildren();
-      coloresBQB.forEach((color) => {
-        const etiqueta = document.createElement("label");
-        etiqueta.className = "swatch";
-        const radio = document.createElement("input");
-        radio.type = "radio";
-        radio.name = "color";
-        radio.value = color.hex;
-        const nombre = document.createElement("span");
-        nombre.textContent = color.nombre;
-        const muestra = document.createElement("i");
-        muestra.style.background = color.hex;
-        muestra.title = color.nombre;
-        etiqueta.append(radio, nombre, muestra);
-        contenedor.append(etiqueta);
+      gruposColor.forEach((grupo) => {
+        const bloque = document.createElement("fieldset");
+        bloque.className = "colores-grupo";
+        bloque.dataset.grupo = grupo.clave;
+        const leyenda = document.createElement("legend");
+        leyenda.textContent = grupo.nombre;
+        const swatches = document.createElement("div");
+        swatches.className = "swatches";
+        coloresBQB.forEach((color) => {
+          const etiqueta = document.createElement("label");
+          etiqueta.className = "swatch";
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "color-" + grupo.clave;
+          radio.value = color.hex;
+          const nombre = document.createElement("span");
+          nombre.textContent = color.nombre;
+          const muestra = document.createElement("i");
+          muestra.style.background = color.hex;
+          muestra.title = color.nombre;
+          etiqueta.append(radio, nombre, muestra);
+          swatches.append(etiqueta);
+        });
+        bloque.append(leyenda, swatches);
+        contenedor.append(bloque);
       });
     }
 
@@ -1065,7 +1101,14 @@
         if (modelo) {
           r.asunto.value = modelo.asunto;
           r.preheader.value = modelo.preheader;
-          formPlantilla.querySelector('input[name="color"][value="' + modelo.color + '"]').checked = true;
+          gruposColor.forEach((grupo) => {
+            const tiene = Boolean(modelo.colores[grupo.clave]);
+            document.querySelector('[data-grupo="' + grupo.clave + '"]').hidden = !tiene;
+            formPlantilla.querySelectorAll('input[name="color-' + grupo.clave + '"]').forEach((radio) => {
+              radio.disabled = !tiene;
+              radio.checked = radio.value === modelo.colores[grupo.clave];
+            });
+          });
         }
       }
       document.getElementById("datos-plantilla").hidden = !modelo;
@@ -1088,7 +1131,7 @@
 
       if (evento && evento.target && evento.target.name === "preheader") actualizarPreheaderVista();
       if (evento && evento.target && evento.target.dataset && evento.target.dataset.clave) actualizarTextoVista(evento.target);
-      const cambioColor = evento && evento.target && evento.target.name === "color";
+      const cambioColor = Boolean(evento && evento.target && String(evento.target.name).indexOf("color-") === 0);
       if (modelo && (cambioModelo || cambioColor)) dibujarMail();
       else refrescarCrearPlantilla();
     }
@@ -1172,7 +1215,7 @@
         asunto: r.asunto.value.trim(),
         preheader: r.preheader.value.trim(),
         objetivo: modelo.objetivo + " · " + modelo.nombre,
-        html: armarMail(htmlActual, modelo, r.color.value, r.asunto.value.trim(), r.preheader.value.trim(), false, textosActuales())
+        html: armarMail(htmlActual, modelo, coloresElegidos(), r.asunto.value.trim(), r.preheader.value.trim(), false, textosActuales())
       };
       plantillasCreadas.push(registro);
       document.getElementById("plantilla-listado").prepend(tarjetaPlantilla(registro));
